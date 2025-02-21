@@ -200,6 +200,7 @@ options(future.globals.maxSize = future.GB * 1024^3)
 ``` r
 myestimates <- chi_calc(ph.data = birthsdt,
                         ph.instructions = myinstructions,
+                        ci = 0.90, 
                         rate = FALSE,
                         small_num_suppress = TRUE,
                         suppress_low = 0,
@@ -213,8 +214,8 @@ contents of the table:
 
 | data_source | indicator_key | tab | year | cat1 | cat1_group | cat1_varname | cat2 | cat2_group | cat2_varname | result | lower_bound | upper_bound | se | rse | caution | suppression | numerator | denominator | chi | source_date | run_date |
 |:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|---:|---:|---:|---:|---:|:---|:---|---:|---:|---:|:---|:---|
-| birth | bw_norm | crosstabs | 2019-2023 | Cities/neighborhoods | Seattle - Fremont and Wallingford | hra20_name | Birthing person’s age | 45+ | mage5 | NA | NA | NA | NA | NA | NA | ^ | NA | NA | 1 | 2024-10-24 | 2025-02-21 |
-| birth | bw_norm | crosstabs | 2019-2023 | Neighborhood poverty | Medium poverty areas | pov200grp | Cities/neighborhoods | Federal Way - Central | hra20_name | 0.9 | 0.855 | 0.945 | 0.0231 | 2.564 | NA | NA | 153 | 170 | 1 | 2024-10-24 | 2025-02-21 |
+| birth | bw_norm | crosstabs | 2019-2023 | Birthing person’s detailed race/ethnicity | Japanese | chi_race_aic_japanese | Cities/neighborhoods | Sammamish | hra20_name | 0.825 | 0.725 | 0.925 | 0.0608 | 7.375 | NA | NA | 33 | 40 | 1 | 2024-10-24 | 2025-02-21 |
+| birth | bw_norm | trends | 2014-2016 | Birthing person’s race/ethnicity | Multiple | race4 | NA | NA | NA | 0.829 | 0.818 | 0.840 | 0.0069 | 0.826 | NA | NA | 2503 | 3019 | 1 | 2024-10-24 | 2025-02-21 |
 
 # Tidying Race/Ethnicity Categories
 
@@ -337,9 +338,9 @@ Let’s examine the contents of `mycomparison`:
 
 | indicator_key | absolute.diff | relative.diff | result_type | tab | cat1 | cat1_group | cat1_varname | cat2 | cat2_group | cat2_varname | year.OLD | year.NEW | result.OLD | result.NEW | lower_bound.OLD | lower_bound.NEW | upper_bound.OLD | upper_bound.NEW | numerator.OLD | numerator.NEW | denominator.OLD | denominator.NEW | se.OLD | se.NEW | qa_type | notable |
 |:---|---:|---:|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|:---|---:|
-| bw_norm | 2.9 | 3.4 | proportion | demgroups | Birthing person’s detailed race/ethnicity | Guamanian or Chamorro | chi_race_aic_guam_or_chamorro | NA | NA | NA | 2018-2022 | 2019-2023 | 0.860 | 0.831 | 0.811 | 0.781 | 0.909 | 0.881 | 166 | 182 | 193 | 219 | 0.0250 | 0.0254 | absolute | NA |
-| bw_norm | 2.8 | 3.3 | proportion | demgroups | Birthing person’s detailed race/ethnicity | Native Hawaiian | chi_race_aic_hawaiian | NA | NA | NA | 2018-2022 | 2019-2023 | 0.842 | 0.814 | 0.804 | 0.774 | 0.879 | 0.855 | 308 | 294 | 366 | 361 | 0.0191 | 0.0205 | absolute | NA |
-| bw_norm | 2.3 | 2.7 | proportion | demgroups | Birthing person’s age | 10-17 | mage5 | NA | NA | NA | 2018-2022 | 2019-2023 | 0.849 | 0.826 | 0.815 | 0.790 | 0.884 | 0.862 | 355 | 351 | 418 | 425 | 0.0175 | 0.0184 | absolute | NA |
+| bw_norm | 2.9 | 3.4 | proportion | demgroups | Birthing person’s detailed race/ethnicity | Guamanian or Chamorro | chi_race_aic_guam_or_chamorro | NA | NA | NA | 2018-2022 | 2019-2023 | 0.860 | 0.831 | 0.811 | 0.789 | 0.909 | 0.873 | 166 | 182 | 193 | 219 | 0.0250 | 0.0254 | absolute | NA |
+| bw_norm | 2.8 | 3.3 | proportion | demgroups | Birthing person’s detailed race/ethnicity | Native Hawaiian | chi_race_aic_hawaiian | NA | NA | NA | 2018-2022 | 2019-2023 | 0.842 | 0.814 | 0.804 | 0.781 | 0.879 | 0.848 | 308 | 294 | 366 | 361 | 0.0191 | 0.0205 | absolute | NA |
+| bw_norm | 2.3 | 2.7 | proportion | demgroups | Birthing person’s age | 10-17 | mage5 | NA | NA | NA | 2018-2022 | 2019-2023 | 0.849 | 0.826 | 0.815 | 0.796 | 0.884 | 0.856 | 355 | 351 | 418 | 425 | 0.0175 | 0.0184 | absolute | NA |
 
 # Saving `mycomparison` to SharePoint
 
