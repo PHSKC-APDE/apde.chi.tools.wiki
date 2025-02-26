@@ -212,12 +212,40 @@ myestimates <- chi_calc(ph.data = birthsdt,
 Here are two rows from `myestimates` that will show the structure and
 contents of the table:
 
-| data_source | indicator_key | tab | year | cat1 | cat1_group | cat1_varname | cat2 | cat2_group | cat2_varname | result | lower_bound | upper_bound | se | rse | caution | suppression | numerator | denominator | chi | source_date | run_date |
-|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|---:|---:|---:|---:|---:|:---|:---|---:|---:|---:|:---|:---|
-| birth | bw_norm | crosstabs | 2019-2023 | Birthing person’s detailed race/ethnicity | Japanese | chi_race_aic_japanese | Cities/neighborhoods | Sammamish | hra20_name | 0.825 | 0.725 | 0.925 | 0.0608 | 7.375 | NA | NA | 33 | 40 | 1 | 2024-10-24 | 2025-02-21 |
-| birth | bw_norm | trends | 2014-2016 | Birthing person’s race/ethnicity | Multiple | race4 | NA | NA | NA | 0.829 | 0.818 | 0.840 | 0.0069 | 0.826 | NA | NA | 2503 | 3019 | 1 | 2024-10-24 | 2025-02-21 |
+| data_source | indicator_key | level | tab | year | cat1 | cat1_group | cat1_varname | cat2 | cat2_group | cat2_varname | result | lower_bound | upper_bound | se | rse | caution | suppression | numerator | denominator | chi | source_date | run_date |
+|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|---:|---:|---:|---:|---:|:---|:---|---:|---:|---:|:---|:---|
+| birth | bw_norm | NA | crosstabs | 2019-2023 | Cities/neighborhoods | Seattle - Ballard | hra20_name | Birthing person’s race | Black | race3 | 0.821 | 0.718 | 0.923 | 0.0623 | 7.587 | NA | NA | 32 | 39 | 1 | 2024-10-24 | 2025-02-26 |
+| birth | bw_norm | NA | crosstabs | 2019-2023 | Cities/neighborhoods | Seattle - West Seattle | hra20_name | Regions | Seattle | chi_geo_region | 0.843 | 0.832 | 0.853 | 0.0066 | 0.777 | NA | NA | 2604 | 3090 | 1 | 2024-10-24 | 2025-02-26 |
 
-# Tidying Race/Ethnicity Categories
+## Restoring Sequential Processing
+
+After completing the parallel processing job, it’s important to restore
+the system returns to its normal state.
+
+``` r
+future::plan(future::sequential)
+```
+
+# Tidying `chi_calc()` output
+
+## Drop the `level` column
+
+The `chi_calc()` function returns a column called `level`, which
+contains the specific factor level for categorical variables. For
+example, if `indicator_key == 'fetal_pres'`, the function would return
+separate rows for each possible presentation: a row with
+`level == 'Breech'`, another with `level == 'Cephalic'`, and another
+with `level == 'Other'`. In these cases, we would use the `level` column
+to filter for our factor level of interest.
+
+In our current example, since `bw_norm` is not a categorical variable,
+the `level` column contains only `NA` values and can be safely dropped.
+
+``` r
+myestimates[, level := NULL]
+```
+
+## Race/Ethnicity
 
 Due to the way that APDE decided to display race3 (Hispanic as
 ethnicity) and race4 (Hispanic as race), the calculation and preparation
@@ -231,26 +259,27 @@ CHI-Vizes](https://kc1.sharepoint.com/teams/DPH-CommunityHealthIndicators/CHIViz
 \> CHI-Standards-TableauReady Output.xlsx.
 
 ``` r
-# Update race4 categories
-myestimates[tab %in% c('demgroups', 'crosstabs') & cat1_varname == 'race4',
+# For race4 categories (both cat1 and cat2)
+myestimates[tab %in% c('demgroups', 'crosstabs') & cat1_varname == 'race4', 
             cat1 := "Birthing person's race"]
-myestimates[tab %in% c('demgroups', 'crosstabs') & cat2_varname == 'race4',
+myestimates[tab %in% c('demgroups', 'crosstabs') & cat2_varname == 'race4', 
             cat2 := "Birthing person's race"]
 
-# Update race3 categories - separate race and ethnicity
-myestimates[tab %in% c('demgroups', 'crosstabs') & cat1_varname == 'race3' & cat1_group != 'Hispanic',
+# For race3 categories - default to race, override for Hispanic ethnicity
+myestimates[tab %in% c('demgroups', 'crosstabs') & cat1_varname == 'race3', 
             cat1 := "Birthing person's race"]
-myestimates[tab %in% c('demgroups', 'crosstabs') & cat1_varname == 'race3' & cat1_group == 'Hispanic',
+myestimates[tab %in% c('demgroups', 'crosstabs') & cat1_varname == 'race3' & cat1_group == 'Hispanic', 
             cat1 := "Birthing person's ethnicity"]
-myestimates[tab %in% c('demgroups', 'crosstabs') & cat2_varname == 'race3' & cat2_group != 'Hispanic',
+
+myestimates[tab %in% c('demgroups', 'crosstabs') & cat2_varname == 'race3', 
             cat2 := "Birthing person's race"]
-myestimates[tab %in% c('demgroups', 'crosstabs') & cat2_varname == 'race3' & cat2_group == 'Hispanic',
+myestimates[tab %in% c('demgroups', 'crosstabs') & cat2_varname == 'race3' & cat2_group == 'Hispanic', 
             cat2 := "Birthing person's ethnicity"]
 
-# Update trend data labels
-myestimates[tab == 'trends' & cat1_varname %in% c('race3', 'race4'),
+# Update trend data labels (both race3 and race4 at once)
+myestimates[tab == 'trends' & cat1_varname %in% c('race3', 'race4'), 
             cat1 := "Birthing person's race/ethnicity"]
-myestimates[tab == 'trends' & cat2_varname %in% c('race3', 'race4'),
+myestimates[tab == 'trends' & cat2_varname %in% c('race3', 'race4'), 
             cat2 := "Birthing person's race/ethnicity"]
 ```
 
@@ -276,7 +305,7 @@ This is what the metadata table looks like:
 
 | indicator_key | data_source | result_type | valence | latest_year | latest_year_result | latest_year_kc_pop | latest_year_count | map_type | unit | valid_years | chi | run_date |
 |:---|:---|:---|:---|---:|---:|---:|---:|:---|:---|:---|---:|:---|
-| bw_norm | birth | proportion | positive | 2023 | 0.843 | 22378 | 18873 | HRA | proportion of live births | 2014 2015 2016 2017 2018 2019 2020 2021 2022 2023 | 1 | 2025-02-21 |
+| bw_norm | birth | proportion | positive | 2023 | 0.843 | 22378 | 18873 | HRA | proportion of live births | 2014 2015 2016 2017 2018 2019 2020 2021 2022 2023 | 1 | 2025-02-26 |
 
 # Quality Assurance
 
@@ -468,4 +497,4 @@ Remember that this workflow is specifically for prevalence/proportion
 calculations. For rate calculations that use population denominators,
 please refer to the dedicated rate calculation vignette.
 
-– *Updated 2025-02-21*
+– *Updated 2025-02-26*
