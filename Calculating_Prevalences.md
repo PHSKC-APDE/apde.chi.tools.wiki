@@ -214,8 +214,8 @@ contents of the table:
 
 | data_source | indicator_key | level | tab | year | cat1 | cat1_group | cat1_varname | cat2 | cat2_group | cat2_varname | result | lower_bound | upper_bound | se | rse | caution | suppression | numerator | denominator | chi | source_date | run_date |
 |:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|---:|---:|---:|---:|---:|:---|:---|---:|---:|---:|:---|:---|
-| birth | bw_norm | NA | crosstabs | 2019-2023 | Cities/neighborhoods | Seattle - Ballard | hra20_name | Birthing person’s race | Black | race3 | 0.821 | 0.718 | 0.923 | 0.0623 | 7.587 | NA | NA | 32 | 39 | 1 | 2024-10-24 | 2025-02-26 |
-| birth | bw_norm | NA | crosstabs | 2019-2023 | Cities/neighborhoods | Seattle - West Seattle | hra20_name | Regions | Seattle | chi_geo_region | 0.843 | 0.832 | 0.853 | 0.0066 | 0.777 | NA | NA | 2604 | 3090 | 1 | 2024-10-24 | 2025-02-26 |
+| birth | bw_norm | NA | crosstabs | 2019-2023 | Birthing person’s race | AIAN | race3 | Cities/neighborhoods | Redmond - South | hra20_name | NA | NA | NA | NA | NA | NA | ^ | NA | NA | 1 | 2024-10-24 | 2025-02-28 |
+| birth | bw_norm | NA | crosstabs | 2019-2023 | Birthing person’s race/ethnicity | Asian | race4 | Cities/neighborhoods | Seattle - South Beacon Hill, Georgetown, and South Park | hra20_name | 0.897 | 0.876 | 0.919 | 0.0134 | 1.488 | NA | NA | 464 | 517 | 1 | 2024-10-24 | 2025-02-28 |
 
 ## Restoring Sequential Processing
 
@@ -305,7 +305,7 @@ This is what the metadata table looks like:
 
 | indicator_key | data_source | result_type | valence | latest_year | latest_year_result | latest_year_kc_pop | latest_year_count | map_type | unit | valid_years | chi | run_date |
 |:---|:---|:---|:---|---:|---:|---:|---:|:---|:---|:---|---:|:---|
-| bw_norm | birth | proportion | positive | 2023 | 0.843 | 22378 | 18873 | HRA | proportion of live births | 2014 2015 2016 2017 2018 2019 2020 2021 2022 2023 | 1 | 2025-02-26 |
+| bw_norm | birth | proportion | positive | 2023 | 0.843 | 22378 | 18873 | HRA | proportion of live births | 2014 2015 2016 2017 2018 2019 2020 2021 2022 2023 | 1 | 2025-02-28 |
 
 # Quality Assurance
 
@@ -407,7 +407,7 @@ Later, once it passes human QA, it will be transferred to the production
 SQL Server.
 
 ``` r
-chi_sql_update(CHIestimates = myestimates,
+chi_update_sql(CHIestimates = myestimates,
                CHImetadata = mymetadata,
                table_name = 'junk', # replace with data source name, e.g., 'birth', 'brfss', etc.
                server = 'development', 
@@ -487,7 +487,7 @@ New functions you used:
 - `chi_qa_tro()` to perform quality assurance checks
 - `chi_compare_estimates()` to identify notable differences compared to
   previous estimates
-- `chi_sql_update()` to save estimates and metadata to SQL Server
+- `chi_update_sql()` to save estimates and metadata to SQL Server
 
 If you encounter issues or believe you’ve found a bug, please submit a
 GitHub issue at [Issues ·
@@ -497,4 +497,4 @@ Remember that this workflow is specifically for prevalence/proportion
 calculations. For rate calculations that use population denominators,
 please refer to the dedicated rate calculation vignette.
 
-– *Updated 2025-02-26*
+– *Updated 2025-02-28*
