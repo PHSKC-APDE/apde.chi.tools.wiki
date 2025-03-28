@@ -213,8 +213,8 @@ contents of the table:
 
 | data_source | indicator_key | level | tab | year | cat1 | cat1_group | cat1_varname | cat2 | cat2_group | cat2_varname | result | lower_bound | upper_bound | se | rse | caution | suppression | numerator | denominator | chi | source_date | run_date |
 |:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|---:|---:|---:|---:|---:|:---|:---|---:|---:|---:|:---|:---|
-| birth | bw_norm | NA | crosstabs | 2019-2023 | Birthing person’s race | AIAN | race3 | Cities/neighborhoods | Redmond - South | hra20_name | NA | NA | NA | NA | NA | NA | ^ | NA | NA | 1 | 2024-10-24 | 2025-02-28 |
-| birth | bw_norm | NA | crosstabs | 2019-2023 | Birthing person’s race/ethnicity | Asian | race4 | Cities/neighborhoods | Seattle - South Beacon Hill, Georgetown, and South Park | hra20_name | 0.897 | 0.876 | 0.919 | 0.0134 | 1.488 | NA | NA | 464 | 517 | 1 | 2024-10-24 | 2025-02-28 |
+| birth | bw_norm | NA | trends | 2019-2021 | King County | King County | chi_geo_kc | NA | NA | NA | 0.844 | 0.842 | 0.846 | 0.0014 | 0.161 | NA | NA | 59978 | 71053 | 1 | 2024-10-24 | 2025-03-28 |
+| birth | bw_norm | NA | crosstabs | 2019-2023 | Cities/neighborhoods | Renton - North | hra20_name | Birthing person’s education | \<= 8th grade | edu_grp | 0.806 | 0.726 | 0.886 | 0.0487 | 6.040 | NA | NA | 54 | 67 | 1 | 2024-10-24 | 2025-03-28 |
 
 ## Restoring Sequential Processing
 
@@ -304,7 +304,7 @@ This is what the metadata table looks like:
 
 | indicator_key | data_source | result_type | valence | latest_year | latest_year_result | latest_year_kc_pop | latest_year_count | map_type | unit | valid_years | chi | run_date |
 |:---|:---|:---|:---|---:|---:|---:|---:|:---|:---|:---|---:|:---|
-| bw_norm | birth | proportion | positive | 2023 | 0.843 | 22378 | 18873 | HRA | proportion of live births | 2014 2015 2016 2017 2018 2019 2020 2021 2022 2023 | 1 | 2025-02-28 |
+| bw_norm | birth | proportion | positive | 2023 | 0.843 | 22378 | 18873 | HRA | proportion of live births | 2014 2015 2016 2017 2018 2019 2020 2021 2022 2023 | 1 | 2025-03-28 |
 
 # Quality Assurance
 
@@ -496,4 +496,4 @@ Remember that this workflow is specifically for prevalence/proportion
 calculations. For rate calculations that use population denominators,
 please refer to the dedicated rate calculation vignette.
 
-– *Updated 2025-02-28*
+– *Updated 2025-03-28*
