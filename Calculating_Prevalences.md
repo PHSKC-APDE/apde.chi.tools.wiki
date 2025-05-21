@@ -1,4 +1,4 @@
-# Generating CHI Prevalence Estimates
+# Generating CHI Estimates of Proportions and Means
 
 
 # Introduction
