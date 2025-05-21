@@ -6,24 +6,25 @@
 The `apde.chi.tools` package provides tools for a standardized workflow
 for preparing King County Community Health Indicators (CHI) estimates.
 This vignette demonstrates how to use the package’s core functions to
-generate prevalence/proportion estimates from start to finish.
+***generate estimates of proportion and means*** from start to finish.
+If you need to [calculate
+rates](https://github.com/PHSKC-APDE/apde.chi.tools/wiki/Calculating_Rates)
+that use population denominators, please refer to the [separate
+vignette](https://github.com/PHSKC-APDE/apde.chi.tools/wiki/Calculating_Rates)
+for that purpose.
 
-This workflow is specifically designed for calculating **prevalences and
-proportions**. If you need to calculate rates that use population
-denominators, please refer to the separate vignette for that purpose.
-
-We’ll walk through a complete analysis pipeline using birth data as an
-example, but the same workflow applies to other standardized datasets
-like ACS PUMS, BRFSS, and HYS.
+We’ll walk through an analysis pipeline using birth data as an example,
+but the same workflow applies to other standardized datasets like ACS
+PUMS, BRFSS, and HYS.
 
 The CHI standards are documented in [SharePoint \> Community Health
 Indicators \>
 CHI-Vizes](https://kc1.sharepoint.com/teams/DPH-CommunityHealthIndicators/CHIVizes/Forms/AllItems.aspx)
-\> CHI-Standards-TableauReady Output.xlsx. We’ll follow these standards
+\> CHI-Standards-TableauReady Output.xlsx. We’ll follow those standards
 throughout our analysis.
 
-Finally, remember that you can always get more information about a
-specific function by accessing its help file, e.g., `?chi_calc`,
+Finally, please remember that you can always get more information about
+a specific function by accessing its help file, e.g., `?chi_calc`,
 `?chi_generate_tro_shell`, etc.
 
 # Load Packages
@@ -35,7 +36,7 @@ library(Microsoft365R)  # For SharePoint connections
 library(DBI)            # For SQL Server connections
 library(openxlsx)       # For Excel output
 library(rads)           # For APDE analyses
-library(data.table)     # For fast data manipulation
+library(data.table)     # For wicked fast data manipulation
 library(apde.chi.tools) # The package we're demonstrating
 ```
 
@@ -60,6 +61,24 @@ Next, let’s retrieve the birth data we’ll be analyzing. The
 `rads::get_data_birth()` function pulls data from SQL, filtered to our
 specifications.
 
+> [!NOTE]
+>
+> ### What is`race3_hispanic` and why do I need it?
+>
+> Generally, CHI has two versions of composite race/ethnicity data. In
+> `race4`, Hispanic is defined as a race and overwrites other OMB race
+> categories. For example, if someone is Black and Hispanic, in `race4`,
+> the person would be categorized as Hispanic. In contrast, `race3`
+> defines Hispanic as an ethnicity. This means a person can be any OMB
+> race (e.g., AIAN, Asian, Black, etc.) AND be of Hispanic ethnicity. A
+> single analytic ready variable cannot contain both race and ethnicity
+> data since it can only have one value. Therefore, every time you want
+> to process `race3` estimates, you must download and use both `'race3'`
+> and `'race3_hispanic'` columns from the analytic ready data that you
+> get with the `rads::get_data_*()` functions. The `apde.chi.tools`
+> functions will “know” how to appropriately use `race3` and
+> `race3_hispanic`, but you must get both from the analytic ready data.
+
 ``` r
 # Get birth data for the past 10 years
 birthsdt <- get_data_birth(
@@ -76,27 +95,17 @@ birthsdt <- get_data_birth(
   kingco = F)
 ```
 
-# Open a Database Connection
-
-Now, we need to connect to our SQL production database to access CHI
-estimates for the previous year.
-
-``` r
-db_chi_prod <- odbc::dbConnect(
-  odbc::odbc(),
-  Driver = "SQL Server",
-  Server = "KCITSQLPRPHIP40", # the production server
-  Database = "PHExtractStore")
-```
-
 # Getting the Analysis Set
 
 Each CHI data source has an analysis set - a compact summary of all
-calculations needed for the indicators. It is often saved in the
-appropriate [GitHub repo](https://github.com/PHSKC-APDE/chi)
-sub-directory, along with your annual CHI code. However, if the analysis
-set is missing, the `chi_generate_analysis_set()` function can create it
-based on the latest year’s results in the production server.
+calculations needed for all of the CHI indicators. It may be saved in
+the appropriate [GitHub repo](https://github.com/PHSKC-APDE/chi)
+sub-directory, along with your annual CHI code. However, typically, the
+`chi_generate_analysis_set()` function should be used to create a new
+copy based on the latest year’s results in the production server. For
+example, the following line of code creates an analysis set based on the
+contents of `[PHExtractStore].[APDE].[birth_results]` in
+`KCITSQLPRPHIP40`.
 
 ``` r
 # Generate the analysis set for birth data
@@ -111,31 +120,31 @@ two rows:
 | Big cities | bigcities | NA | NA | x | x | x | 1 | breastfed, bw_low, bw_low_sing, bw_norm, bw_norm_sing, bw_vlow, bw_vlow_sing, csec_lowrisk, infmort, kotelchuck, pnc_lateno, preterm, smoking_dur |
 | Birthing person’s age | mage5 | NA | NA | x | x | NA | 1 | breastfed, bw_low, bw_low_sing, bw_norm, bw_norm_sing, bw_vlow, bw_vlow_sing, csec_lowrisk, infmort, kotelchuck, pnc_lateno, preterm, smoking_dur |
 
-The analysis set contains important information about which:
+The analysis set contains important information about:
 
-- indicators should be analyzed together (the `set` and
-  `set_indicator_keys` columns)
-- category variables to use in analyses (`cat1`, `cat1_varname`)
-- analysis types to perform (`_kingcounty`, `_wastate`, `demgroups`,
-  etc.)
+- the category variables to use in the analyses (`cat1`, `cat1_varname`)
+- the types of analyses to perform (`_kingcounty`, `_wastate`,
+  `demgroups`, etc.)
+- the indicators that share a common pattern of utilized category
+  variables and analysis types (`set` and `set_indicator_keys`)
 
 # Generating Instructions
 
-To analyze our data consistently, we need to generate a structured set
-of calculation instructions. The `chi_generate_tro_shell()` function
-creates these instructions based on our analysis set.
+We use `chi_generate_tro_shell()` to create a standardized set of
+calculation instructions based on the analysis set created in the
+previous step.
 
 ``` r
 myinstructions <- chi_generate_tro_shell(
-  ph.analysis_set = analysis_sets,
-  end.year = latest_year,     # latest year to be used for aggregate estimates
-  year.span = 5,              # number of years included in a single period
-  trend.span = 3,             # number of years included in a trend single period
-  trend.periods = 10          # number of periods to be included in a trend
+  ph.analysis_set = analysis_sets,  # from by chi_generate_analysis_set 
+  end.year = latest_year,           # latest year used in analyses
+  year.span = 5,                    # number of years in a single analysis period
+  trend.span = 3,                   # number of years in a single trend period
+  trend.periods = 10                # max number of trend time periods
 )
 ```
 
-Let’s examine the structure of these instructions:
+Let’s examine the top six rows of our instructions:
 
 | indicator_key | tab | cat1 | cat1_varname | cat2 | cat2_varname | end | start |
 |:---|:---|:---|:---|:---|:---|---:|---:|
@@ -146,44 +155,51 @@ Let’s examine the structure of these instructions:
 | bw_vlow | \_kingcounty | King County | chi_geo_kc | NA | NA | 2023 | 2019 |
 | bw_vlow_sing | \_kingcounty | King County | chi_geo_kc | NA | NA | 2023 | 2019 |
 
-For this example, we’ll focus on a single indicator to keep things
-manageable. Specifically, we’ve chosen the proportion of births with a
-normal birth weight, i.e., \[2,500g, 3,999g\].
+For this vignettes, we’ll subset our instructions to a single indicator.
+Specifically, we’ll chose `bw_norm` - the proportion of births with a
+birth weight between 2,500 and 3,999 grams.
 
 ``` r
-myinstructions <- myinstructions[indicator_key %in% c('bw_norm')]
+myinstructions <- myinstructions[indicator_key == 'bw_norm']
 ```
 
-Now, let’s clean up our instructions to prevent illogical geographic
-cross-tabulations. Note that this is one place where the analyst will
-need to think carefully and deeply. You should assume that this step
-will be specific to each analysis.
+# Tidying Instructions
+
+Now, let’s clean up our instructions to prevent illogical
+cross-tabulations like Seattle HRAs in East King County. Note that this
+is one place where the analyst will need to think carefully and deeply
+about illogical cross-tabulations that should be removed. You should
+assume that this step will be specific to each analysis.
 
 ``` r
-# Prevent crosstabs of big cities with HRAs or Regions
+# Remove crosstabs of big cities with HRAs or Regions
 myinstructions <- myinstructions[!(cat1_varname == 'bigcities' &
                                      cat2_varname %in% c('hra20_name', 'chi_geo_region'))]
 
-# Prevent crosstabs of HRAs or Regions with big cities
+# Remove crosstabs of HRAs or Regions with big cities
 myinstructions <- myinstructions[!(cat2_varname == 'bigcities' &
                                      cat1_varname %in% c('hra20_name', 'chi_geo_region'))]
 ```
 
 # Performing Calculations
 
-Now we’re ready to perform our calculations using `chi_calc()`. This
-function applies our instructions to the raw data that we pulled from
-SQL, generating prevalence estimates with appropriate suppression and
-standard CHI columns.
-
 ## Configure Parallel Processing
 
-The `chi_calc()` function utilizes parallel processing to speed up
-calculations. The following code optimizes parallel processing based on
-your machine’s resources. As of February 2025, APDE’s performance
-laptops offer more available cores than our virtual machines (VMs).
-Therefore, `chi_calc()` is generally faster on a performance laptop
-compared to a VM.
+The [future package](https://future.futureverse.org/) allows you to use
+parallel processing to speed up certain operations. Setting it up
+correctly will allow you to run some of the `apde.chi.tools` functions,
+like `chi_calc()`, substantially faster. The example code below
+designates:
+
+1.  the creation of parallel worker processes on all available cores
+    except one (leaving that core for your main R session)
+
+2.  a 2 GB limit on how much data can be transferred to each worker
+    process
+
+As of May 2025, APDE’s performance laptops offer more available cores
+than our virtual machines (VMs). Therefore, `chi_calc()` is generally
+faster on a performance laptop compared to a VM.
 
 ``` r
 # Configures parallel processing using multiple sessions, reserving one core
@@ -194,12 +210,41 @@ future.GB = 2
 options(future.globals.maxSize = future.GB * 1024^3)
 ```
 
-## Use `chi_calc()`
+## Using `chi_calc()`
+
+Now we’re ready to perform our calculations using `chi_calc()`.
+`chi_calc()` uses the instructions created by `chi_generate_tro_shell()`
+to batch produce a table of properly formatted and suppressed CHI
+estimates.
+
+> [!NOTE]
+>
+> ### What’s going on under the hood?
+>
+> The `chi_calc()` function relies on several custom data sources and
+> functions for validation and data processing. Key among these is
+> `rads.data::misc_chi_byvars`, which serves as the reference standard
+> for validating CHI variable encodings in your `ph.data`. After input
+> validation, `rads::calc()` generates statistical estimates for each
+> set of instructions. The estimates are then passed to
+> `apde.chi.tools::chi_suppress_results()` to handle primary and
+> secondary suppression of small numbers. The function also references a
+> standard set of column names provided by `chi_get_cols()`, which
+> itself references
+> [chi_qa.yaml](https://github.com/PHSKC-APDE/apde.chi.tools/blob/main/inst/ref/chi_qa.yaml).
+>
+> Fundamentally, all of the standards can be traced back to [SharePoint
+> \> Community Health Indicators \>
+> CHI-Vizes](https://kc1.sharepoint.com/teams/DPH-CommunityHealthIndicators/CHIVizes/Forms/AllItems.aspx)
+> \> CHI-Standards-TableauReady Output.xlsx. However, directly
+> referencing a SharePoint file from within an R package creates a
+> fragile dependency on external, user-specific infrastructure that can
+> break portability, reproducibility, and automation.
 
 ``` r
 myestimates <- chi_calc(ph.data = birthsdt,
                         ph.instructions = myinstructions,
-                        ci = 0.90, 
+                        ci = 0.90,   # Note CHI does not use 95% CI!
                         rate = FALSE,
                         small_num_suppress = TRUE,
                         suppress_low = 0,
@@ -208,18 +253,21 @@ myestimates <- chi_calc(ph.data = birthsdt,
                         source_date = unique(birthsdt$creation_date))
 ```
 
-Here are two rows from `myestimates` that will show the structure and
-contents of the table:
+Here are a few random rows from `myestimates` that will show the
+structure and contents of the `chi_calc()` output:
 
 | data_source | indicator_key | level | tab | year | cat1 | cat1_group | cat1_varname | cat2 | cat2_group | cat2_varname | result | lower_bound | upper_bound | se | rse | caution | suppression | numerator | denominator | chi | source_date | run_date |
 |:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|---:|---:|---:|---:|---:|:---|:---|---:|---:|---:|:---|:---|
-| birth | bw_norm | NA | trends | 2019-2021 | King County | King County | chi_geo_kc | NA | NA | NA | 0.844 | 0.842 | 0.846 | 0.0014 | 0.161 | NA | NA | 59978 | 71053 | 1 | 2024-10-24 | 2025-03-28 |
-| birth | bw_norm | NA | crosstabs | 2019-2023 | Cities/neighborhoods | Renton - North | hra20_name | Birthing person’s education | \<= 8th grade | edu_grp | 0.806 | 0.726 | 0.886 | 0.0487 | 6.040 | NA | NA | 54 | 67 | 1 | 2024-10-24 | 2025-03-28 |
+| birth | bw_norm | NA | \_kingcounty | 2019-2023 | King County | King County | chi_geo_kc | NA | NA | NA | 0.844 | 0.842 | 0.846 | 0.0011 | 0.126 | NA | NA | 97881 | 115969 | 1 | 2025-05-06 | 2025-05-21 |
+| birth | bw_norm | NA | demgroups | 2019-2023 | King County | King County | chi_geo_kc | NA | NA | NA | 0.844 | 0.842 | 0.846 | 0.0011 | 0.126 | NA | NA | 97881 | 115969 | 1 | 2025-05-06 | 2025-05-21 |
+| birth | bw_norm | NA | crosstabs | 2019-2023 | Big cities | Auburn city | bigcities | Birthing person’s age | 10-17 | mage5 | 0.854 | 0.762 | 0.946 | 0.0559 | 6.547 | NA | NA | 35 | 41 | 1 | 2025-05-06 | 2025-05-21 |
+| birth | bw_norm | NA | trends | 2021-2023 | King County | King County | chi_geo_kc | NA | NA | NA | 0.842 | 0.840 | 0.845 | 0.0014 | 0.165 | NA | NA | 57723 | 68518 | 1 | 2025-05-06 | 2025-05-21 |
 
 ## Restoring Sequential Processing
 
-After completing the parallel processing job, it’s important to restore
-the system returns to its normal state.
+When you’ve completed the steps that use parallel processing, it’s a
+good idea to set `future::plan(sequential)` to return R to its normal,
+single-threaded mode and prevent surprises in subsequent code.
 
 ``` r
 future::plan(future::sequential)
@@ -246,16 +294,10 @@ myestimates[, level := NULL]
 
 ## Race/Ethnicity
 
-Due to the way that APDE decided to display race3 (Hispanic as
-ethnicity) and race4 (Hispanic as race), the calculation and preparation
-of these variables can be complex. We need to manipulate the results to
-align them with CHI standards.
-
-For future reference, all CHI standards can be found in
-`rads.data::misc_chi_byvars` and [SharePoint \> Community Health
-Indicators \>
-CHI-Vizes](https://kc1.sharepoint.com/teams/DPH-CommunityHealthIndicators/CHIVizes/Forms/AllItems.aspx)
-\> CHI-Standards-TableauReady Output.xlsx.
+Due to the way that APDE decided to display `race3` (Hispanic as
+ethnicity) and `race4` (Hispanic as race), the calculation and
+preparation of these variables can be complex. We need to manipulate the
+results to align them with CHI standards.
 
 ``` r
 # For race4 categories (both cat1 and cat2)
@@ -284,11 +326,17 @@ myestimates[tab == 'trends' & cat2_varname %in% c('race3', 'race4'),
 
 # Updating Metadata
 
-Next, we need to generate metadata for our calculated estimates. This
-step combines existing metadata with our current estimates calculated
-above.
+This step uses `chi_generate_metadata()` to combine existing metadata
+with our current estimates calculated above.
 
 ``` r
+# Connect to the production server where we stored last year's metadata
+db_chi_prod <- odbc::dbConnect(
+  odbc::odbc(),
+  Driver = "SQL Server",
+  Server = "KCITSQLPRPHIP40", 
+  Database = "PHExtractStore")
+
 # Retrieve existing metadata from the database
 metadata_old <- setDT(odbc::dbGetQuery(
   conn = db_chi_prod,
@@ -304,18 +352,35 @@ This is what the metadata table looks like:
 
 | indicator_key | data_source | result_type | valence | latest_year | latest_year_result | latest_year_kc_pop | latest_year_count | map_type | unit | valid_years | chi | run_date |
 |:---|:---|:---|:---|---:|---:|---:|---:|:---|:---|:---|---:|:---|
-| bw_norm | birth | proportion | positive | 2023 | 0.843 | 22378 | 18873 | HRA | proportion of live births | 2014 2015 2016 2017 2018 2019 2020 2021 2022 2023 | 1 | 2025-03-28 |
+| bw_norm | birth | proportion | positive | 2023 | 0.844 | 22313 | 18823 | HRA | proportion of live births | 2014 2015 2016 2017 2018 2019 2020 2021 2022 2023 | 1 | 2025-05-21 |
 
 # Quality Assurance
 
 After calculation, we need to perform quality assurance checks to ensure
-our estimates and metadata conform to CHI standards. `chi_qa_tro` checks
-whether the CHI estimates and metadata are properly formatted, complete,
-and compliant with required standards, ensuring that column names,
-values, and data types meet specified criteria, such as proper rounding,
-absence of missing critical data, and consistency with reference tables.
-It also checks for issues like infinite values and ensures that specific
-data rules (e.g., proportions, bounds) are followed.
+our estimates and metadata conform to CHI standards. `chi_qa_tro()`
+checks whether the CHI estimates and metadata are properly formatted,
+complete, and compliant with required standards, ensuring that column
+names, values, and data types meet specified criteria. The function
+returns 1 for pass and 0 for failures to meet CHI standards. The
+function also provides warnings when esstimates have unexpected patterns
+that do not not necessarily violate CHI standards.
+
+> [!NOTE]
+>
+> ### What’s going on under the hood?
+>
+> `chi_qa_tro` uses reference data from:
+>
+> - Internal YAML configurations accessed via `chi_get_yaml()`
+> - Standard column names from `chi_get_cols()`
+> - Category validation using `rads.data::misc_chi_byvars`
+> - Field type / data class validation using
+>   `rads::tsql_validate_field_types()`
+>
+> It performs numerous checks including proper rounding based on result
+> type, absence of missing critical data, and data integrity rules such
+> as ensuring confidence intervals are properly bounded (lower_bound ≤
+> result ≤ upper_bound) and that proportions fall within \[0,1\].
 
 ``` r
 # Perform QA checks
@@ -325,26 +390,28 @@ qa_result <- chi_qa_tro(CHIestimates = myestimates,
                         verbose = F)
 ```
 
-The function returns 1 for pass, 0 for to warn of deviations from CHI
-standards
+    Warning in rads::tsql_validate_field_types(ph.data = CHIestimates, field_types
+    = unlist(chi_get_yaml()$vars)): ⚠️ Validation may be flawed for the following
+    variables because they are 100% missing: caution
+
+    🙂 Success! Your desired TSQL data types are suitable for your dataset.
+    🙂 Success! Your desired TSQL data types are suitable for your dataset.
 
 ``` r
-if(qa_result == 1) {
-  message("QA checks passed successfully!")
-} else {
-  message("QA checks identified at least one deviation from CHI standars. Run again with verbose = TRUE.")
-}
+print(qa_result)
 ```
 
-    QA checks passed successfully!
+    [1] 1
 
 # Comparing with Previous Estimates
 
 An important validation step is comparing our new estimates with
 previous ones to identify ‘notable differences’. The notable differences
 criteria were specified by Joie McCracken and are the same for each data
-source. They are used both for human QA and for sharing high level
-summaries to accompany new releases of CHI estimates.
+source. They are used both for human QA and for sharing high-level
+summaries to accompany new releases of CHI estimates. If there is an
+issue, the table will have `notable == 1`, otherwise it will have
+`is.na(notable)`.
 
 ``` r
 # Get previous _kingcounty and demgroups estimates from the database
@@ -362,18 +429,56 @@ mycomparison <- chi_compare_estimates(OLD = estimates_old,
                                       META = mymetadata)
 ```
 
-Let’s examine the contents of `mycomparison`:
+Let’s examine three rows from `mycomparison`:
 
 | indicator_key | absolute.diff | relative.diff | result_type | tab | cat1 | cat1_group | cat1_varname | cat2 | cat2_group | cat2_varname | year.OLD | year.NEW | result.OLD | result.NEW | lower_bound.OLD | lower_bound.NEW | upper_bound.OLD | upper_bound.NEW | numerator.OLD | numerator.NEW | denominator.OLD | denominator.NEW | se.OLD | se.NEW | qa_type | notable |
 |:---|---:|---:|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|:---|---:|
-| bw_norm | 2.9 | 3.4 | proportion | demgroups | Birthing person’s detailed race/ethnicity | Guamanian or Chamorro | chi_race_aic_guam_or_chamorro | NA | NA | NA | 2018-2022 | 2019-2023 | 0.860 | 0.831 | 0.811 | 0.789 | 0.909 | 0.873 | 166 | 182 | 193 | 219 | 0.0250 | 0.0254 | absolute | NA |
-| bw_norm | 2.8 | 3.3 | proportion | demgroups | Birthing person’s detailed race/ethnicity | Native Hawaiian | chi_race_aic_hawaiian | NA | NA | NA | 2018-2022 | 2019-2023 | 0.842 | 0.814 | 0.804 | 0.781 | 0.879 | 0.848 | 308 | 294 | 366 | 361 | 0.0191 | 0.0205 | absolute | NA |
-| bw_norm | 2.3 | 2.7 | proportion | demgroups | Birthing person’s age | 10-17 | mage5 | NA | NA | NA | 2018-2022 | 2019-2023 | 0.849 | 0.826 | 0.815 | 0.796 | 0.884 | 0.856 | 355 | 351 | 418 | 425 | 0.0175 | 0.0184 | absolute | NA |
+| bw_norm | 2.8 | 3.3 | proportion | demgroups | Birthing person’s detailed race/ethnicity | Native Hawaiian | chi_race_aic_hawaiian | NA | NA | NA | 2018-2022 | 2019-2023 | 0.842 | 0.814 | 0.804 | 0.780 | 0.879 | 0.848 | 308 | 293 | 366 | 360 | 0.0191 | 0.0205 | absolute | NA |
+| bw_norm | 2.7 | 3.1 | proportion | demgroups | Birthing person’s detailed race/ethnicity | Guamanian or Chamorro | chi_race_aic_guam_or_chamorro | NA | NA | NA | 2018-2022 | 2019-2023 | 0.860 | 0.833 | 0.811 | 0.792 | 0.909 | 0.875 | 166 | 185 | 193 | 222 | 0.0250 | 0.0251 | absolute | NA |
+| bw_norm | 2.4 | 2.8 | proportion | demgroups | Birthing person’s age | 10-17 | mage5 | NA | NA | NA | 2018-2022 | 2019-2023 | 0.849 | 0.825 | 0.815 | 0.795 | 0.884 | 0.855 | 355 | 349 | 418 | 423 | 0.0175 | 0.0185 | absolute | NA |
 
-# Saving `mycomparison` to SharePoint
+# Export Analyses to SharePoint
 
-`mycomparison`, which contains absolute and relative differences and
-flags the notable differences, should be saved to SharePoint.
+Now that we’ve finished our analyses, let’s save our results to
+SharePoint.
+
+## Exporting Estimates & Metadata
+
+``` r
+# Connect to SharePoint
+team <- get_team("Community Health Indicators")
+drv <- team$get_drive("CHI-Vizes")
+
+# Create an empty Excel workbook
+wb <- openxlsx::createWorkbook()
+
+# Add estimates worksheet and write data
+openxlsx::addWorksheet(wb, "Estimates")
+openxlsx::writeDataTable(wb, "Estimates",
+                         x = myestimates,
+                         tableStyle = "TableStyleMedium9")
+
+# Add mettadata worksheet and write data
+openxlsx::addWorksheet(wb, "Metadata")
+openxlsx::writeDataTable(wb, "Metadata",
+                         x = mymetadata,
+                         tableStyle = "TableStyleMedium9") 
+
+# Save workbook to tempfile
+tempy <- tempfile(fileext = ".xlsx")
+openxlsx::saveWorkbook(wb, 
+                       file = tempy, 
+                       overwrite = TRUE)
+
+# Upload to SharePoint
+drv$upload_file(src = tempy,
+                dest = paste0(sharepoint_output_dir,
+                             "Tableau_Ready_",
+                             latest_year-4, "_", latest_year, ".xlsx"))
+rm(tempy)
+```
+
+## Exporting `mycomparison`
 
 ``` r
 # Connect to SharePoint
@@ -388,7 +493,7 @@ openxlsx::write.xlsx(x = mycomparison,
                      file = tempy,
                      asTable = TRUE,    # Ensure data is written as a table
                      overwrite = TRUE,  # Allow overwriting the file if it exists
-                     tableStyle = "TableStyleMedium9")  # Apply a predefined style
+                     tableStyle = "TableStyleMedium9")
 
 # Upload the Excel file to SharePoint
 drv$upload_file(src = tempy,
@@ -399,60 +504,26 @@ drv$upload_file(src = tempy,
 rm(tempy)
 ```
 
-# Saving Estimates & Metadata SQL Server
+# Saving Estimates & Metadata to SQL Server
 
-We need to save our results and metadata to the development SQL Server.
-Later, once it passes human QA, it will be transferred to the production
-SQL Server.
+Finally, we need to save our results and metadata to the development SQL
+Server using `chi_update_sql()`. Later, once it passes human QA, it will
+be transferred to the production SQL Server.
 
 ``` r
 chi_update_sql(CHIestimates = myestimates,
                CHImetadata = mymetadata,
-               table_name = 'junk', # replace with data source name, e.g., 'birth', 'brfss', etc.
+               table_name = 'junk', # use actual data source name, e.g., 'birth', 'brfss', etc.
                server = 'development', 
-               replace_table = FALSE)
-```
-
-# Exporting Estimates & Metadata to Excel
-
-Finally, save a copy of our estimates and metadata to an Excel file in
-SharePoint:
-
-``` r
-# Connect to SharePoint
-team <- get_team("Community Health Indicators")
-drv <- team$get_drive("CHI-Vizes")
-
-# Create Excel workbook with estimates and metadata
-tempy <- tempfile(fileext = ".xlsx")
-wb <- openxlsx::createWorkbook()
-
-# Add worksheets and write data
-openxlsx::addWorksheet(wb, "Estimates")
-openxlsx::writeDataTable(wb, "Estimates",
-                         x = myestimates,
-                         tableStyle = "TableStyleMedium9")
-
-openxlsx::addWorksheet(wb, "Metadata")
-openxlsx::writeDataTable(wb, "Metadata",
-                         x = mymetadata,
-                         tableStyle = "TableStyleMedium9")
-
-# Save workbook to tempfile
-openxlsx::saveWorkbook(wb, file = tempy, overwrite = TRUE)
-
-# Upload to SharePoint
-drv$upload_file(src = tempy,
-                dest = paste0(sharepoint_output_dir,
-                             "Tableau_Ready_",
-                             latest_year-4, "_", latest_year, ".xlsx"))
-rm(tempy)
+               replace_table = TRUE)
 ```
 
 # Delete Temporary Tables
 
 In the process of creating this vignette, we created some temporary
-tables on SharePoint and SQL Server. Let’s delete these tables.
+tables on SharePoint and SQL Server. Let’s delete these tables to keep
+our servers clean. Obviously, in your real analyses, you’d skip this
+step.
 
 ``` r
 # Drop SharePoint directory
@@ -475,25 +546,31 @@ DBI::dbExecute(conn = db_chi_dev, "DROP TABLE [PHExtractStore].[APDE_WIP].[junk_
 Congratulations on completing the CHI analysis workflow! This workflow
 provides a standardized process for generating prevalence estimates,
 ensuring consistency and traceability. Follow these steps to streamline
-your analysis and maintain CHI standards across datasets.
+your analyses and maintain CHI standards across datasets.
 
 New functions you used:
 
-- `chi_generate_analysis_set()` to create the analysis set
-- `chi_generate_tro_shell()` to generate calculation instructions
-- `chi_calc()` to perform the actual calculations
-- `chi_generate_metadata()` to create an updated metadata table
-- `chi_qa_tro()` to perform quality assurance checks
-- `chi_compare_estimates()` to identify notable differences compared to
-  previous estimates
+- `chi_generate_analysis_set()` to create an analysis set from last
+  year’s production estimates
+- `chi_generate_tro_shell()` to generate calculation instructions based
+  on the output of `chi_generate_analysis_set()`
+- `chi_calc()` to perform prevalence / mean calculations using the
+  output of `chi_generate_tro_shell()`
+- `chi_generate_metadata()` to create an updated metadata table based on
+  the output of `chi_calc()` and last year’s production metadata
+- `chi_qa_tro()` to perform quality assurance checks on the output of
+  `chi_calc()` and `chi_generate_metadata()`
+- `chi_compare_estimates()` to identify notable differences between the
+  output of `chi_calc()` and previous estimates
 - `chi_update_sql()` to save estimates and metadata to SQL Server
 
 If you encounter issues or believe you’ve found a bug, please submit a
 GitHub issue at [Issues ·
 PHSKC-APDE/apde.chi.tools](https://github.com/PHSKC-APDE/apde.chi.tools/issues).
 
-Remember that this workflow is specifically for prevalence/proportion
-calculations. For rate calculations that use population denominators,
-please refer to the dedicated rate calculation vignette.
+Remember that this workflow is specifically for calculations of
+proportion and means. For rate calculations that use population
+denominators, please refer to the dedicated [dedicated rate calculation
+vignette](https://github.com/PHSKC-APDE/apde.chi.tools/wiki/Calculating_Rates).
 
-– *Updated 2025-03-28*
+– *Updated 2025-05-21*
