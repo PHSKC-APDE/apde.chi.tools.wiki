@@ -32,7 +32,6 @@ a specific function by accessing its help file, e.g., `?chi_calc`,
 # Load Packages
 
 ``` r
-library(glue)           # For creating dynamic strings
 library(future)         # For parallel processing
 library(Microsoft365R)  # For SharePoint connections
 library(DBI)            # For SQL Server connections
@@ -40,6 +39,7 @@ library(openxlsx)       # For Excel output
 library(rads)           # For APDE analyses
 library(data.table)     # For wicked fast data manipulation
 library(apde.chi.tools) # The package we're demonstrating
+library(apde.data)      # For importing analytic data
 ```
 
 # Analysis Configuration
@@ -60,12 +60,12 @@ sharepoint_output_dir <- paste0('JUNK_testing/', latest_year, '-update/')
 # Getting the Raw Data
 
 Next, let’s retrieve the birth data we’ll be analyzing. The
-`rads::get_data_birth()` function pulls data from SQL, filtered to our
+`apde.data::birth()` function pulls data from SQL, filtered to our
 specifications.
 
 > [!NOTE]
 >
-> ### What is`race3_hispanic` and why do I need it?
+> ### What is `race3_hispanic` and why do I need it?
 >
 > Generally, CHI has two versions of composite race/ethnicity data. In
 > `race4`, Hispanic is defined as a race and overwrites other OMB race
@@ -77,13 +77,13 @@ specifications.
 > data since it can only have one value. Therefore, every time you want
 > to process `race3` estimates, you must download and use both `'race3'`
 > and `'race3_hispanic'` columns from the analytic ready data that you
-> get with the `rads::get_data_*()` functions. The `apde.chi.tools`
-> functions will “know” how to appropriately use `race3` and
-> `race3_hispanic`, but you must get both from the analytic ready data.
+> get with the `apde.data` package The `apde.chi.tools` functions will
+> “know” how to appropriately use `race3` and `race3_hispanic`, but you
+> must get both from the analytic ready data.
 
 ``` r
 # Get birth data for the past 10 years
-birthsdt <- get_data_birth(
+birthsdt <- apde.data::birth(
   cols = c("bigcities", "chi_geo_kc", "chi_geo_region", "chi_race_aic_asianother",
            "chi_race_aic_chinese", "chi_race_aic_filipino",
            "chi_race_aic_guam_or_chamorro", "chi_race_aic_hawaiian",
@@ -138,7 +138,7 @@ previous step.
 
 ``` r
 myinstructions <- chi_generate_tro_shell(
-  ph.analysis_set = analysis_sets,  # from by chi_generate_analysis_set 
+  ph.analysis_set = analysis_sets,  # from chi_generate_analysis_set 
   end.year = latest_year,           # latest year used in analyses
   year.span = 5,                    # number of years in a single analysis period
   trend.span = 3,                   # number of years in a single trend period
@@ -157,8 +157,8 @@ Let’s examine the top six rows of our instructions:
 | bw_vlow | \_kingcounty | King County | chi_geo_kc | NA | NA | 2023 | 2019 |
 | bw_vlow_sing | \_kingcounty | King County | chi_geo_kc | NA | NA | 2023 | 2019 |
 
-For this vignettes, we’ll subset our instructions to a single indicator.
-Specifically, we’ll chose `bw_norm` - the proportion of births with a
+For this vignette, we’ll subset our instructions to a single indicator.
+Specifically, we’ll choose `bw_norm` - the proportion of births with a
 birth weight between 2,500 and 3,999 grams.
 
 ``` r
@@ -168,19 +168,22 @@ myinstructions <- myinstructions[indicator_key == 'bw_norm']
 # Tidying Instructions
 
 Now, let’s clean up our instructions to prevent illogical
-cross-tabulations like Seattle HRAs in East King County. Note that this
-is one place where the analyst will need to think carefully and deeply
+cross-tabulations like Seattle in East King County. Note that this is
+one place where the analyst will need to think carefully and deeply
 about illogical cross-tabulations that should be removed. You should
 assume that this step will be specific to each analysis.
 
 ``` r
 # Remove crosstabs of big cities with HRAs or Regions
-myinstructions <- myinstructions[!(cat1_varname == 'bigcities' &
-                                     cat2_varname %in% c('hra20_name', 'chi_geo_region'))]
-
-# Remove crosstabs of HRAs or Regions with big cities
-myinstructions <- myinstructions[!(cat2_varname == 'bigcities' &
-                                     cat1_varname %in% c('hra20_name', 'chi_geo_region'))]
+myinstructions <- myinstructions[
+  is.na(cat2_varname) |
+  !(
+    (cat1_varname == "bigcities" &
+     cat2_varname %in% c("hra20_name", "chi_geo_region")) |
+    (cat2_varname == "bigcities" &
+     cat1_varname %in% c("hra20_name", "chi_geo_region"))
+  )
+]
 ```
 
 # Performing Calculations
@@ -236,12 +239,12 @@ estimates.
 > [chi_qa.yaml](https://github.com/PHSKC-APDE/apde.chi.tools/blob/main/inst/ref/chi_qa.yaml).
 >
 > Fundamentally, all of the standards can be traced back to [SharePoint
-> \> Community Health Indicators \>
-> CHI-Vizes](https://kc1.sharepoint.com/teams/DPH-CommunityHealthIndicators/CHIVizes/Forms/AllItems.aspx)
-> \> CHI-Standards-TableauReady Output.xlsx. However, directly
-> referencing a SharePoint file from within an R package creates a
-> fragile dependency on external, user-specific infrastructure that can
-> break portability, reproducibility, and automation.
+> \> Community Health
+> Indicators](https://kc1.sharepoint.com/teams/DPH-CHI/) \> CHI-Vizes \>
+> CHI-Standards-TableauReady Output.xlsx. However, directly referencing
+> a SharePoint file from within an R package creates a fragile
+> dependency on external, user-specific infrastructure that can break
+> portability, reproducibility, and automation.
 
 ``` r
 myestimates <- chi_calc(ph.data = birthsdt,
@@ -260,10 +263,10 @@ structure and contents of the `chi_calc()` output:
 
 | data_source | indicator_key | level | tab | year | cat1 | cat1_group | cat1_varname | cat2 | cat2_group | cat2_varname | result | lower_bound | upper_bound | se | rse | caution | suppression | numerator | denominator | chi | source_date | run_date |
 |:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|---:|---:|---:|---:|---:|:---|:---|---:|---:|---:|:---|:---|
-| birth | bw_norm | NA | \_kingcounty | 2019-2023 | King County | King County | chi_geo_kc | NA | NA | NA | 0.844 | 0.842 | 0.846 | 0.0011 | 0.126 | NA | NA | 97881 | 115969 | 1 | 2025-05-06 | 2025-05-23 |
-| birth | bw_norm | NA | demgroups | 2019-2023 | King County | King County | chi_geo_kc | NA | NA | NA | 0.844 | 0.842 | 0.846 | 0.0011 | 0.126 | NA | NA | 97881 | 115969 | 1 | 2025-05-06 | 2025-05-23 |
-| birth | bw_norm | NA | crosstabs | 2019-2023 | Big cities | Auburn city | bigcities | Birthing person’s age | 10-17 | mage5 | 0.854 | 0.762 | 0.946 | 0.0559 | 6.547 | NA | NA | 35 | 41 | 1 | 2025-05-06 | 2025-05-23 |
-| birth | bw_norm | NA | trends | 2021-2023 | King County | King County | chi_geo_kc | NA | NA | NA | 0.842 | 0.840 | 0.845 | 0.0014 | 0.165 | NA | NA | 57723 | 68518 | 1 | 2025-05-06 | 2025-05-23 |
+| birth | bw_norm | NA | \_kingcounty | 2019-2023 | King County | King County | chi_geo_kc | NA | NA | NA | 0.844 | 0.842 | 0.846 | 0.0011 | 0.126 | NA | NA | 97881 | 115969 | 1 | 2025-10-30 | 2026-01-21 |
+| birth | bw_norm | NA | demgroups | 2019-2023 | King County | King County | chi_geo_kc | NA | NA | NA | 0.844 | 0.842 | 0.846 | 0.0011 | 0.126 | NA | NA | 97881 | 115969 | 1 | 2025-10-30 | 2026-01-21 |
+| birth | bw_norm | NA | crosstabs | 2019-2023 | Big cities | Auburn city | bigcities | Birthing person’s age | 10-17 | mage5 | 0.854 | 0.762 | 0.946 | 0.0559 | 6.547 | NA | NA | 35 | 41 | 1 | 2025-10-30 | 2026-01-21 |
+| birth | bw_norm | NA | trends | 2021-2023 | King County | King County | chi_geo_kc | NA | NA | NA | 0.842 | 0.840 | 0.845 | 0.0014 | 0.165 | NA | NA | 57723 | 68518 | 1 | 2025-10-30 | 2026-01-21 |
 
 ## Restoring Sequential Processing
 
@@ -294,38 +297,6 @@ the `level` column contains only `NA` values and can be safely dropped.
 myestimates[, level := NULL]
 ```
 
-## Race/Ethnicity
-
-Due to the way that APDE decided to display `race3` (Hispanic as
-ethnicity) and `race4` (Hispanic as race), the calculation and
-preparation of these variables can be complex. We need to manipulate the
-results to align them with CHI standards.
-
-``` r
-# For race4 categories (both cat1 and cat2)
-myestimates[tab %in% c('demgroups', 'crosstabs') & cat1_varname == 'race4', 
-            cat1 := "Birthing person's race"]
-myestimates[tab %in% c('demgroups', 'crosstabs') & cat2_varname == 'race4', 
-            cat2 := "Birthing person's race"]
-
-# For race3 categories - default to race, override for Hispanic ethnicity
-myestimates[tab %in% c('demgroups', 'crosstabs') & cat1_varname == 'race3', 
-            cat1 := "Birthing person's race"]
-myestimates[tab %in% c('demgroups', 'crosstabs') & cat1_varname == 'race3' & cat1_group == 'Hispanic', 
-            cat1 := "Birthing person's ethnicity"]
-
-myestimates[tab %in% c('demgroups', 'crosstabs') & cat2_varname == 'race3', 
-            cat2 := "Birthing person's race"]
-myestimates[tab %in% c('demgroups', 'crosstabs') & cat2_varname == 'race3' & cat2_group == 'Hispanic', 
-            cat2 := "Birthing person's ethnicity"]
-
-# Update trend data labels (both race3 and race4 at once)
-myestimates[tab == 'trends' & cat1_varname %in% c('race3', 'race4'), 
-            cat1 := "Birthing person's race/ethnicity"]
-myestimates[tab == 'trends' & cat2_varname %in% c('race3', 'race4'), 
-            cat2 := "Birthing person's race/ethnicity"]
-```
-
 # Updating Metadata
 
 This step uses `chi_generate_metadata()` to combine existing metadata
@@ -354,7 +325,7 @@ This is what the metadata table looks like:
 
 | indicator_key | data_source | result_type | valence | latest_year | latest_year_result | latest_year_kc_pop | latest_year_count | map_type | unit | valid_years | chi | run_date |
 |:---|:---|:---|:---|---:|---:|---:|---:|:---|:---|:---|---:|:---|
-| bw_norm | birth | proportion | positive | 2023 | 0.844 | 22313 | 18823 | HRA | proportion of live births | 2014 2015 2016 2017 2018 2019 2020 2021 2022 2023 | 1 | 2025-05-23 |
+| bw_norm | birth | proportion | positive | 2023 | 0.844 | 22313 | 18823 | HRA | proportion of live births | 2014 2015 2016 2017 2018 2019 2020 2021 2022 2023 | 1 | 2026-01-21 |
 
 # Quality Assurance
 
@@ -390,20 +361,34 @@ qa_result <- chi_qa_tro(CHIestimates = myestimates,
                         CHImetadata = mymetadata,
                         acs = F,
                         verbose = F)
-```
-
-    Warning in rads::tsql_validate_field_types(ph.data = CHIestimates, field_types
-    = unlist(chi_get_yaml()$vars)): ⚠️ Validation may be flawed for the following
-    variables because they are 100% missing: caution
-
-    🙂 Success! Your desired TSQL data types are suitable for your dataset.
-    🙂 Success! Your desired TSQL data types are suitable for your dataset.
-
-``` r
 print(qa_result)
 ```
 
     [1] 1
+
+## Add `Birthing person's` prefix to birth race/ethnicity data
+
+Now that we passed the QA, we have to address a wonky tweak needed for
+the birth estimates. Since ***race/ethnicity data are that of the person
+giving birth and not the child***, we need to prefix the `cat#` values
+when `cat#_varname == race3` (Hispanic as ethnicity)
+`cat#_varname == race4` (Hispanic as race).
+
+``` r
+myestimates[ , cat1 := fifelse(
+  cat1 %chin% c("Ethnicity", "Race", "Race/ethnicity", "Detailed race/ethnicity"),
+  paste0("Birthing person's ", tolower(cat1)),
+  cat1
+  )
+]
+
+myestimates[ ,cat2 := fifelse(
+  cat2 %chin% c("Ethnicity", "Race", "Race/ethnicity", "Detailed race/ethnicity"),
+  paste0("Birthing person's ", tolower(cat2)),
+  cat2
+  )
+]
+```
 
 # Comparing with Previous Estimates
 
@@ -415,15 +400,19 @@ summaries to accompany new releases of CHI estimates. If there is an
 issue, the table will have `notable == 1`, otherwise it will have
 `is.na(notable)`.
 
+Below is an example of how you would do this. Note that, in this case,
+the differences show are not real (they are synthetic) and are provided
+for purely illustrative purposes.
+
 ``` r
 # Get previous _kingcounty and demgroups estimates from the database
-estimates_old <- setDT(DBI::dbGetQuery(
+estimates_old <- DBI::dbGetQuery(
   conn = db_chi_prod,
-  statement = glue::glue_sql("SELECT * FROM [PHExtractStore].[APDE].[birth_results]
+  statement = "SELECT * FROM [PHExtractStore].[APDE].[birth_results]
         WHERE tab IN ('_kingcounty', 'demgroups') AND chi = 1 AND
-        indicator_key IN ({unique(myestimates$indicator_key)*})", .con = db_chi_prod)))
+        indicator_key = 'bw_norm'")
 
-# Compare old and new estimates
+# Compare old 5-year estimates to new 5-year estimates
 mycomparison <- chi_compare_estimates(OLD = estimates_old,
                                       NEW = myestimates,
                                       OLD.year = paste0(latest_year-5, '-', latest_year-1),
@@ -431,13 +420,14 @@ mycomparison <- chi_compare_estimates(OLD = estimates_old,
                                       META = mymetadata)
 ```
 
-Let’s examine three rows from `mycomparison`:
+Let’s examine three rows from `mycomparison` where `notable == 1`,
+meaning there is a substantial difference:
 
 | indicator_key | absolute.diff | relative.diff | result_type | tab | cat1 | cat1_group | cat1_varname | cat2 | cat2_group | cat2_varname | year.OLD | year.NEW | result.OLD | result.NEW | lower_bound.OLD | lower_bound.NEW | upper_bound.OLD | upper_bound.NEW | numerator.OLD | numerator.NEW | denominator.OLD | denominator.NEW | se.OLD | se.NEW | qa_type | notable |
 |:---|---:|---:|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|:---|---:|
-| bw_norm | 2.8 | 3.3 | proportion | demgroups | Birthing person’s detailed race/ethnicity | Native Hawaiian | chi_race_aic_hawaiian | NA | NA | NA | 2018-2022 | 2019-2023 | 0.842 | 0.814 | 0.804 | 0.780 | 0.879 | 0.848 | 308 | 293 | 366 | 360 | 0.0191 | 0.0205 | absolute | NA |
-| bw_norm | 2.7 | 3.1 | proportion | demgroups | Birthing person’s detailed race/ethnicity | Guamanian or Chamorro | chi_race_aic_guam_or_chamorro | NA | NA | NA | 2018-2022 | 2019-2023 | 0.860 | 0.833 | 0.811 | 0.792 | 0.909 | 0.875 | 166 | 185 | 193 | 222 | 0.0250 | 0.0251 | absolute | NA |
-| bw_norm | 2.4 | 2.8 | proportion | demgroups | Birthing person’s age | 10-17 | mage5 | NA | NA | NA | 2018-2022 | 2019-2023 | 0.849 | 0.825 | 0.815 | 0.795 | 0.884 | 0.855 | 355 | 349 | 418 | 423 | 0.0175 | 0.0185 | absolute | NA |
+| bw_norm | 11.5 | 12.3 | proportion | crosstabs | Cities/neighborhoods | Skyway | hra20_name | Birthing person’s education | Some college, no degree | edu_grp | 2018-2022 | 2019-2023 | 0.938 | 0.823 | 0.902 | 0.775 | 0.974 | 0.870 | 164 | 144 | 175 | 175 | 0.0182 | 0.0289 | absolute | 1 |
+| bw_norm | 9.2 | 11.5 | proportion | crosstabs | Cities/neighborhoods | Issaquah | hra20_name | Birthing person’s education | Doctorate or Professional degree | edu_grp | 2018-2022 | 2019-2023 | 0.800 | 0.892 | 0.738 | 0.852 | 0.862 | 0.933 | 126 | 141 | 158 | 158 | 0.0318 | 0.0247 | absolute | 1 |
+| bw_norm | 8.6 | 9.5 | proportion | crosstabs | Big cities | Seattle city | bigcities | Birthing person’s race | Black | race4 | 2018-2022 | 2019-2023 | 0.902 | 0.816 | 0.891 | 0.804 | 0.913 | 0.828 | 2545 | 2301 | 2821 | 2821 | 0.0056 | 0.0073 | absolute | 1 |
 
 # Export Analyses to SharePoint
 
@@ -460,7 +450,7 @@ openxlsx::writeDataTable(wb, "Estimates",
                          x = myestimates,
                          tableStyle = "TableStyleMedium9")
 
-# Add mettadata worksheet and write data
+# Add metadata worksheet and write data
 openxlsx::addWorksheet(wb, "Metadata")
 openxlsx::writeDataTable(wb, "Metadata",
                          x = mymetadata,
@@ -572,7 +562,7 @@ PHSKC-APDE/apde.chi.tools](https://github.com/PHSKC-APDE/apde.chi.tools/issues).
 
 Remember that this workflow is specifically for calculations of
 proportion and means. For rate calculations that use population
-denominators, please refer to the dedicated [dedicated rate calculation
+denominators, please refer to the [dedicated rate calculation
 vignette](https://github.com/PHSKC-APDE/apde.chi.tools/wiki/Calculating_Rates).
 
-– *Updated May 23, 2025 (apde.chi.tools v2025.0.3)*
+– *Updated January 21, 2026 (apde.chi.tools v2025.0.4)*
