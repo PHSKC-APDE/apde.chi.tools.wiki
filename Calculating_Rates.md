@@ -237,19 +237,20 @@ ethnicity variables.
 >
 > The `chi_count_by_age()`function shares many validation steps
 > with`chi_calc()`, including checking inputs
-> against`rads.data::misc_chi_byvars` to ensure they follow CHI encoding
-> standards. After validation, the function uses `rads::calc()` to
-> generate counts by single-year age values (default = 0-100). Like
-> `chi_calc()`, `chi_count_by_age()` applies special handling for race
-> and ethnicity variables, particularly the relationship between race3
-> and race3_hispanic, to ensure consistent representation in output
-> data. A key feature of `chi_count_by_age()` is its handling of missing
-> combinations. When no data exists for a specific demographic-age group
-> combination (e.g., a particular racial group at age 97), the function
-> creates a complete reference table using Cartesian products to ensure
-> all possible combinations are represented with counts of zero rather
-> than being omitted entirely. This comprehensive approach enables
-> proper age standardization in downstream analyses.
+> against`apde.chi.tools::chi_standard_varnames` to ensure they follow
+> CHI encoding standards. After validation, the function uses
+> `rads::calc()` to generate counts by single-year age values (default =
+> 0-100). Like `chi_calc()`, `chi_count_by_age()` applies special
+> handling for race and ethnicity variables, particularly the
+> relationship between race3 and race3_hispanic, to ensure consistent
+> representation in output data. A key feature of `chi_count_by_age()`
+> is its handling of missing combinations. When no data exists for a
+> specific demographic-age group combination (e.g., a particular racial
+> group at age 97), the function creates a complete reference table
+> using Cartesian products to ensure all possible combinations are
+> represented with counts of zero rather than being omitted entirely.
+> This comprehensive approach enables proper age standardization in
+> downstream analyses.
 
 ``` r
 # Get counts
@@ -266,10 +267,10 @@ contents of the `chi_counts_by_age()` output:
 
 | indicator_key | year | tab | cat1 | cat1_varname | cat1_group | cat2 | cat2_varname | cat2_group | chi_age | count | source_date |
 |:---|:---|:---|:---|:---|:---|:---|:---|:---|---:|---:|:---|
-| teen1517 | 2019-2023 | \_kingcounty | King County | chi_geo_kc | King County | NA | NA | NA | 15 | 60 | 2025-10-30 |
-| teen1517 | 2019-2023 | demgroups | Big cities | bigcities | Auburn city | NA | NA | NA | 16 | 12 | 2025-10-30 |
-| teen1517 | 2019-2023 | crosstabs | Big cities | bigcities | Auburn city | Ethnicity | race3 | Hispanic | 17 | 13 | 2025-10-30 |
-| teen1517 | 2021-2023 | trends | King County | chi_geo_kc | King County | NA | NA | NA | 15 | 37 | 2025-10-30 |
+| teen1517 | 2019-2023 | \_kingcounty | King County | chi_geo_kc | King County | NA | NA | NA | 15 | 60 | 2026-01-22 |
+| teen1517 | 2019-2023 | demgroups | Big cities | bigcities | Auburn city | NA | NA | NA | 16 | 12 | 2026-01-22 |
+| teen1517 | 2019-2023 | crosstabs | Big cities | bigcities | Auburn city | Ethnicity | race3 | Hispanic | 17 | 13 | 2026-01-22 |
+| teen1517 | 2021-2023 | trends | King County | chi_geo_kc | King County | NA | NA | NA | 15 | 37 | 2026-01-22 |
 
 ## Calculating the Denominator
 
@@ -473,7 +474,7 @@ This is what the metadata table looks like:
 
 | indicator_key | data_source | result_type | valence | latest_year | latest_year_result | latest_year_kc_pop | latest_year_count | map_type | unit | valid_years | chi | run_date |
 |:---|:---|:---|:---|---:|---:|---:|---:|:---|:---|:---|---:|:---|
-| teen1517 | birth | rate | negative | 2023 | 2.3 | 38001 | 89 | region | rate per 1,000 females 15-17 | 2014 2015 2016 2017 2018 2019 2020 2021 2022 2023 | 1 | 2026-01-21 |
+| teen1517 | birth | rate | negative | 2023 | 2.3 | 38001 | 89 | region | rate per 1,000 females 15-17 | 2014 2015 2016 2017 2018 2019 2020 2021 2022 2023 | 1 | 2026-02-11 |
 
 # Quality Assurance
 
@@ -494,7 +495,7 @@ that do not not necessarily violate CHI standards.
 >
 > - Internal YAML configurations accessed via `chi_get_yaml()`
 > - Standard column names from `chi_get_cols()`
-> - Category validation using `rads.data::misc_chi_byvars`
+> - Category validation using `apde.chi.tools::chi_standard_varnames`
 > - Field type / data class validation using
 >   `rads::tsql_validate_field_types()`
 >
@@ -716,4 +717,4 @@ Remember that this workflow is specifically for rate calculations. For
 calculations of proportions or means, please refer to the [dedicated
 vignette](https://github.com/PHSKC-APDE/apde.chi.tools/wiki/Calculating_Proportions).
 
-– *Updated January 21, 2026 (apde.chi.tools v2025.0.4)*
+– *Updated February 11, 2026 (apde.chi.tools v2025.0.4)*
