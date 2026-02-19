@@ -263,10 +263,10 @@ structure and contents of the `chi_calc()` output:
 
 | data_source | indicator_key | level | tab | year | cat1 | cat1_group | cat1_varname | cat2 | cat2_group | cat2_varname | result | lower_bound | upper_bound | se | rse | caution | suppression | numerator | denominator | chi | source_date | run_date |
 |:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|---:|---:|---:|---:|---:|:---|:---|---:|---:|---:|:---|:---|
-| birth | bw_norm | NA | \_kingcounty | 2019-2023 | King County | King County | chi_geo_kc | NA | NA | NA | 0.844 | 0.842 | 0.846 | 0.0011 | 0.126 | NA | NA | 97881 | 115969 | 1 | 2026-01-22 | 2026-02-11 |
-| birth | bw_norm | NA | demgroups | 2019-2023 | King County | King County | chi_geo_kc | NA | NA | NA | 0.844 | 0.842 | 0.846 | 0.0011 | 0.126 | NA | NA | 97881 | 115969 | 1 | 2026-01-22 | 2026-02-11 |
-| birth | bw_norm | NA | crosstabs | 2020-2023 | Birthing person’s age | 10-17 | mage5 | Cities/neighborhoods | Tukwila | hra20_name | 1.000 | 0.838 | 1.000 | 0.0000 | 0.000 | NA | NA | 14 | 14 | 1 | 2026-01-22 | 2026-02-11 |
-| birth | bw_norm | NA | trends | 2021-2023 | King County | King County | chi_geo_kc | NA | NA | NA | 0.842 | 0.840 | 0.845 | 0.0014 | 0.165 | NA | NA | 57723 | 68518 | 1 | 2026-01-22 | 2026-02-11 |
+| birth | bw_norm | NA | \_kingcounty | 2019-2023 | King County | King County | chi_geo_kc | NA | NA | NA | 0.844 | 0.842 | 0.846 | 0.0011 | 0.126 | NA | NA | 97881 | 115969 | 1 | 2026-01-22 | 2026-02-19 |
+| birth | bw_norm | NA | demgroups | 2019-2023 | King County | King County | chi_geo_kc | NA | NA | NA | 0.844 | 0.842 | 0.846 | 0.0011 | 0.126 | NA | NA | 97881 | 115969 | 1 | 2026-01-22 | 2026-02-19 |
+| birth | bw_norm | NA | crosstabs | 2020-2023 | Birthing person’s age | 10-17 | mage5 | Cities/neighborhoods | Tukwila | hra20_name | 1.000 | 0.838 | 1.000 | 0.0000 | 0.000 | NA | NA | 14 | 14 | 1 | 2026-01-22 | 2026-02-19 |
+| birth | bw_norm | NA | trends | 2021-2023 | King County | King County | chi_geo_kc | NA | NA | NA | 0.842 | 0.840 | 0.845 | 0.0014 | 0.165 | NA | NA | 57723 | 68518 | 1 | 2026-01-22 | 2026-02-19 |
 
 ## Restoring Sequential Processing
 
@@ -325,7 +325,7 @@ This is what the metadata table looks like:
 
 | indicator_key | data_source | result_type | valence | latest_year | latest_year_result | latest_year_kc_pop | latest_year_count | map_type | unit | valid_years | chi | run_date |
 |:---|:---|:---|:---|---:|---:|---:|---:|:---|:---|:---|---:|:---|
-| bw_norm | birth | proportion | positive | 2023 | 0.844 | 22313 | 18823 | HRA | proportion of live births | 2014 2015 2016 2017 2018 2019 2020 2021 2022 2023 | 1 | 2026-02-11 |
+| bw_norm | birth | proportion | positive | 2023 | 0.844 | 22313 | 18823 | HRA | proportion of live births | 2014 2015 2016 2017 2018 2019 2020 2021 2022 2023 | 1 | 2026-02-19 |
 
 # Quality Assurance
 
@@ -364,7 +364,7 @@ qa_result <- chi_qa_tro(CHIestimates = myestimates,
 print(qa_result)
 ```
 
-    [1] 1
+    [1] 0
 
 ## Add `Birthing person's` prefix to birth race/ethnicity data
 
@@ -401,7 +401,7 @@ issue, the table will have `notable == 1`, otherwise it will have
 `is.na(notable)`.
 
 Below is an example of how you would do this. Note that, in this case,
-the differences show are not real (they are synthetic) and are provided
+the differences shown are not real (they are synthetic) and are provided
 for purely illustrative purposes.
 
 ``` r
@@ -425,9 +425,9 @@ meaning there is a substantial difference:
 
 | indicator_key | absolute.diff | relative.diff | result_type | tab | cat1 | cat1_group | cat1_varname | cat2 | cat2_group | cat2_varname | year.OLD | year.NEW | result.OLD | result.NEW | lower_bound.OLD | lower_bound.NEW | upper_bound.OLD | upper_bound.NEW | numerator.OLD | numerator.NEW | denominator.OLD | denominator.NEW | se.OLD | se.NEW | qa_type | notable |
 |:---|---:|---:|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|:---|---:|
-| bw_norm | 11.8 | 12.2 | proportion | crosstabs | Birthing person’s detailed race/ethnicity | Asian - other | chi_race_aic_asianother | Big cities | Federal Way city | bigcities | 2018-2022 | 2019-2023 | 0.964 | 0.846 | 0.941 | 0.809 | 0.987 | 0.883 | 250 | 219 | 259 | 259 | 0.0116 | 0.0225 | absolute | 1 |
-| bw_norm | 11.8 | 15.2 | proportion | crosstabs | Cities/neighborhoods | Seattle - Capitol Hill | hra20_name | Birthing person’s detailed race/ethnicity | Asian Indian | chi_race_aic_indian | 2018-2022 | 2019-2023 | 0.777 | 0.895 | 0.711 | 0.855 | 0.843 | 0.936 | 119 | 137 | 153 | 153 | 0.0337 | 0.0248 | absolute | 1 |
-| bw_norm | 10.5 | 10.8 | proportion | crosstabs | Birthing person’s education | Master’s degree | edu_grp | Cities/neighborhoods | Seattle - South Beacon Hill, Georgetown, and South Park | hra20_name | 2018-2022 | 2019-2023 | 0.974 | 0.869 | 0.955 | 0.836 | 0.993 | 0.902 | 275 | 245 | 282 | 282 | 0.0095 | 0.0201 | absolute | 1 |
+| bw_norm | 12.2 | 15.1 | proportion | crosstabs | Cities/neighborhoods | Seattle - University District | hra20_name | Birthing person’s age | 18-24 | mage5 | 2018-2022 | 2019-2023 | 0.807 | 0.929 | 0.600 | 0.802 | 1.000 | 1.055 | 11 | 13 | 14 | 14 | 0.1055 | 0.0714 | absolute | 1 |
+| bw_norm | 10.7 | 11.4 | proportion | crosstabs | Cities/neighborhoods | Lakeland, Algona, Pacific, and Milton | hra20_name | Birthing person’s detailed race/ethnicity | Asian Indian | chi_race_aic_indian | 2018-2022 | 2019-2023 | 0.940 | 0.833 | 0.917 | 0.803 | 0.963 | 0.863 | 400 | 354 | 425 | 425 | 0.0115 | 0.0181 | absolute | 1 |
+| bw_norm | 9.7 | 13.2 | proportion | crosstabs | Birthing person’s age | 18-24 | mage5 | Cities/neighborhoods | East Highlands, Hobart, and Greater Maple Valley | hra20_name | 2018-2022 | 2019-2023 | 0.736 | 0.833 | 0.642 | 0.766 | 0.830 | 0.901 | 62 | 70 | 84 | 84 | 0.0481 | 0.0409 | absolute | 1 |
 
 # Export Analyses to SharePoint
 
@@ -565,4 +565,4 @@ proportion and means. For rate calculations that use population
 denominators, please refer to the [dedicated rate calculation
 vignette](https://github.com/PHSKC-APDE/apde.chi.tools/wiki/Calculating_Rates).
 
-– *Updated February 11, 2026 (apde.chi.tools v2025.0.4)*
+– *Updated February 19, 2026 (apde.chi.tools v2026.0.0)*

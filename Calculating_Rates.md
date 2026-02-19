@@ -163,10 +163,10 @@ Let’s examine the top six rows of our instructions:
 |:---|:---|:---|:---|:---|:---|---:|---:|
 | teen1517 | \_kingcounty | King County | chi_geo_kc | NA | NA | 2023 | 2019 |
 | teen1517 | demgroups | Big cities | bigcities | NA | NA | 2023 | 2019 |
-| teen1517 | demgroups | Ethnicity | race3_hispanic | NA | NA | 2023 | 2019 |
-| teen1517 | demgroups | King County | chi_geo_kc | NA | NA | 2023 | 2019 |
-| teen1517 | demgroups | Neighborhood poverty | pov200grp | NA | NA | 2023 | 2019 |
 | teen1517 | demgroups | Race | race3 | NA | NA | 2023 | 2019 |
+| teen1517 | demgroups | Race | race3 | NA | NA | 2023 | 2019 |
+| teen1517 | demgroups | Race | race4 | NA | NA | 2023 | 2019 |
+| teen1517 | demgroups | King County | chi_geo_kc | NA | NA | 2023 | 2019 |
 
 # Tidying Instructions
 
@@ -269,7 +269,7 @@ contents of the `chi_counts_by_age()` output:
 |:---|:---|:---|:---|:---|:---|:---|:---|:---|---:|---:|:---|
 | teen1517 | 2019-2023 | \_kingcounty | King County | chi_geo_kc | King County | NA | NA | NA | 15 | 60 | 2026-01-22 |
 | teen1517 | 2019-2023 | demgroups | Big cities | bigcities | Auburn city | NA | NA | NA | 16 | 12 | 2026-01-22 |
-| teen1517 | 2019-2023 | crosstabs | Big cities | bigcities | Auburn city | Ethnicity | race3 | Hispanic | 17 | 13 | 2026-01-22 |
+| teen1517 | 2019-2023 | crosstabs | Big cities | bigcities | Kent city | Race | race3 | White | 17 | 14 | 2026-01-22 |
 | teen1517 | 2021-2023 | trends | King County | chi_geo_kc | King County | NA | NA | NA | 15 | 37 | 2026-01-22 |
 
 ## Calculating the Denominator
@@ -294,8 +294,8 @@ and contents of the `chi_generate_instructions_pop()` output:
 | year | cat1 | cat1_varname | cat2 | cat2_varname | tab | start | stop | race_type | geo_type | group_by1 | group_by2 |
 |:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|
 | 2019-2023 | King County | chi_geo_kc | NA | NA | \_kingcounty | 2019 | 2023 | race_eth | kc | NA | NA |
-| 2019-2023 | Ethnicity | race3 | NA | NA | demgroups | 2019 | 2023 | race_eth | kc | race_eth | NA |
-| 2019-2023 | Big cities | bigcities | Overall | overall | crosstabs | 2019 | 2023 | race_eth | hra | NA | NA |
+| 2019-2023 | Race | race4 | NA | NA | demgroups | 2019 | 2023 | race_eth | kc | race_eth | NA |
+| 2019-2023 | Big cities | bigcities | Race | race4 | crosstabs | 2019 | 2023 | race_eth | hra | NA | race_eth |
 | 2021-2023 | Big cities | bigcities | NA | NA | trends | 2021 | 2023 | race_eth | hra | NA | NA |
 
 ### Use `chi_get_proper_pop()`
@@ -474,7 +474,7 @@ This is what the metadata table looks like:
 
 | indicator_key | data_source | result_type | valence | latest_year | latest_year_result | latest_year_kc_pop | latest_year_count | map_type | unit | valid_years | chi | run_date |
 |:---|:---|:---|:---|---:|---:|---:|---:|:---|:---|:---|---:|:---|
-| teen1517 | birth | rate | negative | 2023 | 2.3 | 38001 | 89 | region | rate per 1,000 females 15-17 | 2014 2015 2016 2017 2018 2019 2020 2021 2022 2023 | 1 | 2026-02-11 |
+| teen1517 | birth | rate | negative | 2023 | 2.3 | 38001 | 89 | region | rate per 1,000 females 15-17 | 2014 2015 2016 2017 2018 2019 2020 2021 2022 2023 | 1 | 2026-02-19 |
 
 # Quality Assurance
 
@@ -513,7 +513,7 @@ qa_result <- chi_qa_tro(CHIestimates = myrates,
 print(qa_result)
 ```
 
-    [1] 1
+    [1] 0
 
 ## Add `Birthing person's` prefix to birth race/ethnicity data
 
@@ -574,9 +574,9 @@ there is a substantial difference:
 
 | indicator_key | absolute.diff | relative.diff | result_type | tab | cat1 | cat1_group | cat1_varname | cat2 | cat2_group | cat2_varname | year.OLD | year.NEW | result.OLD | result.NEW | lower_bound.OLD | lower_bound.NEW | upper_bound.OLD | upper_bound.NEW | numerator.OLD | numerator.NEW | denominator.OLD | denominator.NEW | se.OLD | se.NEW | qa_type | notable |
 |:---|---:|---:|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|:---|---:|
-| teen1517 | 3.2 | 94.1 | rate | demgroups | Birthing person’s ethnicity | Hispanic | race3 | NA | NA | NA | 2018-2022 | 2019-2023 | 3.4 | 6.6 | 0.0 | 5.8 | 9.5 | 7.3 | 1 | 209 | 31905 | 31905 | 3.134305 | 0.45 | relative | 1 |
 | teen1517 | 3.2 | 94.1 | rate | demgroups | Birthing person’s race | Hispanic | race4 | NA | NA | NA | 2018-2022 | 2019-2023 | 3.4 | 6.6 | 0.0 | 5.8 | 9.5 | 7.3 | 1 | 209 | 31905 | 31905 | 3.134305 | 0.45 | relative | 1 |
 | teen1517 | 2.6 | 123.8 | rate | demgroups | Big cities | Auburn city | bigcities | NA | NA | NA | 2018-2022 | 2019-2023 | 2.1 | 4.7 | 2.1 | 3.5 | 2.1 | 6.2 | 0 | 37 | 7800 | 7800 | 0.000000 | 0.78 | relative | 1 |
+| NA | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA |
 
 # Export Analyses to SharePoint
 
@@ -717,4 +717,4 @@ Remember that this workflow is specifically for rate calculations. For
 calculations of proportions or means, please refer to the [dedicated
 vignette](https://github.com/PHSKC-APDE/apde.chi.tools/wiki/Calculating_Proportions).
 
-– *Updated February 11, 2026 (apde.chi.tools v2025.0.4)*
+– *Updated February 19, 2026 (apde.chi.tools v2026.0.0)*
