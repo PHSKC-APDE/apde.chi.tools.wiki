@@ -55,7 +55,7 @@ myplot <- chi_plot_demographics(
   dpi = 150)
 ```
 
-<img src="chi_plot_demographics_images/brfss_chi_no_pcp_2026-10-07.png"
+<img src="chi_plot_demographics_images/brfss_chi_no_pcp_2026-10-08.png"
 style="width:100.0%" />
 
 Notice a few things the function did without being asked:
@@ -116,7 +116,7 @@ myplot <- chi_plot_demographics(
 ```
 
 <img
-src="chi_plot_demographics_images/chars_hos1803000_v1_2026-10-07.png"
+src="chi_plot_demographics_images/chars_hos1803000_v1_2026-10-08.png"
 style="width:100.0%" />
 
 Two things to note here.
@@ -145,7 +145,7 @@ myplot <- chi_plot_demographics(
 ```
 
 <img
-src="chi_plot_demographics_images/reordered/chars_hos1803000_v1_2026-10-07.png"
+src="chi_plot_demographics_images/reordered/chars_hos1803000_v1_2026-10-08.png"
 style="width:100.0%" />
 
 Within each block, categories are generally alphabetical. The exceptions
@@ -176,7 +176,7 @@ myplot <- chi_plot_demographics(
 ```
 
 <img
-src="chi_plot_demographics_images/hys_dental_care_bin_2026-10-07.png"
+src="chi_plot_demographics_images/hys_dental_care_bin_2026-10-08.png"
 style="width:100.0%" />
 
 King County still floats to the top here, because the function
@@ -212,7 +212,7 @@ myplot <- chi_plot_demographics(
   width = 9, height = 6, dpi = 150)
 ```
 
-<img src="chi_plot_demographics_images/acs_medinc_2026-10-07.png"
+<img src="chi_plot_demographics_images/acs_medinc_2026-10-08.png"
 style="width:100.0%" />
 
 # Tailoring the graphic for a report
@@ -241,7 +241,7 @@ myplot <- chi_plot_demographics(
 ```
 
 <img
-src="chi_plot_demographics_images/wscr_kc_wscr_lung_bronchus_2026-10-07.png"
+src="chi_plot_demographics_images/wscr_kc_wscr_lung_bronchus_2026-10-08.png"
 style="width:100.0%" />
 
 You can also provide your own custom `title` and `subtitle`. A custom
@@ -264,7 +264,7 @@ myplot <- chi_plot_demographics(
 ```
 
 <img
-src="chi_plot_demographics_images/custom_title/brfss_chi_no_pcp_2026-10-07.png"
+src="chi_plot_demographics_images/custom_title/brfss_chi_no_pcp_2026-10-08.png"
 style="width:100.0%" />
 
 In addition, `width`, `height`, and `dpi` control the canvas itself. The
@@ -338,31 +338,36 @@ is missing, please leave a GitHub issue.
 ``` r
 # DON'T RUN (unless you have a few minutes)
 chi_plot_demographics(table_name = 'acs',
-                       cat1_varname = c('chi_geo_kc', 'chi_geo_region', 'race4'))
+                       cat1_varname = c('chi_geo_kc', 'race4', 'chi_geo_region'))
 
 chi_plot_demographics(table_name = 'birth',
-                       cat1_varname = c('chi_geo_kc', 'chi_geo_region', 'race4'))
+                       cat1_varname = c('chi_geo_kc', 'race4', 'chi_geo_region'))
 
 chi_plot_demographics(table_name = 'brfss',
-                       cat1_varname = c('chi_geo_kc', 'chi_geo_region', 'race4'))
+                       cat1_varname = c('chi_geo_kc', 'race4', 'chi_geo_region'))
 
 chi_plot_demographics(table_name = 'chars',
                        cat1_varname = c('chi_geo_kc', 'age6', 'race4'))
 
 chi_plot_demographics(table_name = 'death',
-                       cat1_varname = c('chi_geo_kc', 'chi_geo_region', 'race4'))
+                       cat1_varname = c('chi_geo_kc', 'race4', 'chi_geo_region'))
 
 chi_plot_demographics(table_name = 'hys',
-                       cat1_varname = c('kingco', 'chi_race_eth9', 'ccreg'))
+                       cat1_varname = c('kingco', 'chi_race_aic_aian', 
+                                       'chi_race_aic_asian', 'chi_race_aic_asian',
+                                       'chi_race_aic_black', 'chi_race_aic_his',
+                                       'chi_race_aic_mena', 'chi_race_aic_nhpi',
+                                       'chi_race_aic_wht', 'chi_race_aic_oth',
+                                       'ccreg'))
 
 chi_plot_demographics(table_name = 'ospi',
                        cat1_varname = c('chi_geo_kc', 'district', 'race4'))
 
 chi_plot_demographics(table_name = 'rhino',
-                       cat1_varname = c('chi_geo_kc', 'chi_geo_region', 'race4'))
+                       cat1_varname = c('chi_geo_kc', 'race4', 'chi_geo_region'))
 
 chi_plot_demographics(table_name = 'wscr',
                        cat1_varname = c('chi_geo_kc', 'chi_geo_region', 'age5_v1'))
 ```
 
-– *Updated October 07, 2026 (apde.chi.tools v2027.0.0)*
+– *Updated October 08, 2026 (apde.chi.tools v2027.0.0)*
