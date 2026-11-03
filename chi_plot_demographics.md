@@ -27,9 +27,8 @@ can use this function.
 - You will get one image per `indicator_key`. If you do not name any
   indicators, you get *all* of them, which can be hundreds of files.
 - Images here are deliberately saved with small dimensions
-  (`width = 9, dpi = 150`, and in most examples `height = 6`) to keep
-  this repository light. For a real CHNA report, you probably want to
-  use the defaults.
+  (`width = 9, dpi = 150`, and in most examples `height = 6`). For a
+  real CHNA report, you probably want to use the defaults.
 
 # Set up the environment
 
@@ -55,7 +54,7 @@ myplot <- chi_plot_demographics(
   dpi = 150)
 ```
 
-<img src="chi_plot_demographics_images/brfss_chi_no_pcp_2026-10-08.png"
+<img src="chi_plot_demographics_images/brfss_chi_no_pcp_2026-11-03.png"
 style="width:100.0%" />
 
 Notice a few things the function did without being asked:
@@ -77,8 +76,7 @@ When relevant, the function will also automatically do the following:
 # Plotting every indicator in a table
 
 Leaving `indicator_key = NULL` (its default) plots every indicator
-available in the table. This is the normal way to produce a full set of
-CHNA graphics:
+available in the table.
 
 ``` r
 # DON'T RUN (unless you have a few minutes)
@@ -91,8 +89,21 @@ chi_plot_demographics(
 
 We haven’t actually run it here because the resulting graphics would
 overwhelm this vignette. If you did run it, you’d find one file per
-indicator, named
-`<table_name>_<indicator_key>_<Sys.Date()>.<image_type>`.
+indicator, named `<table_name>_<indicator_key>.<image_type>`. Re-running
+the function overwrites files with the same name.
+
+If you want to keep earlier versions, set `date_stamp = TRUE`. This adds
+today’s date to the end of each file name (e.g.,
+`brfss_chi_no_pcp_2026-11-03.png`), so a run on a different day writes
+new files instead of overwriting the old ones:
+
+``` r
+chi_plot_demographics(
+  table_name = 'brfss',
+  cat1_varname = c('chi_geo_kc', 'race4', 'chi_geo_region'),
+  date_stamp = TRUE,
+  output_dir = file.path('c:/temp/blah'))
+```
 
 # Choosing the groups, and their order
 
@@ -112,14 +123,15 @@ myplot <- chi_plot_demographics(
   indicator_key = 'hos1803000_v1',  # asthma hospitalization
   cat1_varname = c('chi_geo_kc', 'age6', 'race4'),
   output_dir = img_dir,
-  width = 9, dpi = 150)
+  width = 9, 
+  dpi = 150)
 ```
 
 <img
-src="chi_plot_demographics_images/chars_hos1803000_v1_2026-10-08.png"
+src="chi_plot_demographics_images/chars_hos1803000_v1_2026-11-03.png"
 style="width:100.0%" />
 
-Two things to note here.
+Take note of two things:
 
 First, **the age groups are in numeric order**, not alphabetical. The
 function detects groups whose values are all numeric bands (e.g., ages
@@ -128,9 +140,9 @@ or incomes) and sorts them by their lower bound.
 Second, **these are rates, not proportions**, and the labels reflect
 that. The function reads `result_type` from the indicator’s metadata.
 Proportions are then shown as percents (e.g., `17.5%`), dollars are
-shown as whole dollars with a comma between thousands (e.g.,
-`$123,456`), and everything else (e.g., rates and counts) is shown as a
-plain number with one decimal place and a comma between thousands.
+shown as whole dollars with a comma separator (e.g., `$123,456`), and
+everything else (e.g., rates and counts) is shown as a plain number with
+one decimal place and a comma separator.
 
 To rearrange the blocks, rearrange `cat1_varname`. Putting `race4`
 before `age6` swaps those two sections of the graph:
@@ -145,15 +157,12 @@ myplot <- chi_plot_demographics(
 ```
 
 <img
-src="chi_plot_demographics_images/reordered/chars_hos1803000_v1_2026-10-08.png"
+src="chi_plot_demographics_images/reordered/chars_hos1803000_v1_2026-11-03.png"
 style="width:100.0%" />
 
-Within each block, categories are generally alphabetical. The exceptions
-are the sorting of numeric bands (described above) and catch-all buckets
-(`'Other'`, `'Multiple'`) that are pushed to the end of their block
-rather than sorting alphabetically into the middle of the real
-categories. For example, when graphing race, `'Multiple'` would come
-*after* `'White'`.
+Within each block, categories are sorted alphabetically. The exceptions
+is the sorting of numeric bands, which are sorted numerically as
+described above.
 
 Setting `cat1_varname = NULL` plots every demographic available in the
 table. The function warns when you do this, because it is rarely what we
@@ -176,7 +185,7 @@ myplot <- chi_plot_demographics(
 ```
 
 <img
-src="chi_plot_demographics_images/hys_dental_care_bin_2026-10-08.png"
+src="chi_plot_demographics_images/hys_dental_care_bin_2026-11-03.png"
 style="width:100.0%" />
 
 King County still floats to the top here, because the function
@@ -194,7 +203,8 @@ indicators, so you can confirm that `race3` is acceptable.
 some indicators have both. When `cat1_varname = NULL` and an indicator
 has both, only `race4` is plotted. If you name both in `cat1_varname`,
 the function stops with an error, because the two share group names
-(e.g., `Black`) and would draw duplicate bars.
+(e.g., `Black`) and would draw duplicate bars and the world will
+explode.
 
 # Dollars
 
@@ -212,7 +222,7 @@ myplot <- chi_plot_demographics(
   width = 9, height = 6, dpi = 150)
 ```
 
-<img src="chi_plot_demographics_images/acs_medinc_2026-10-08.png"
+<img src="chi_plot_demographics_images/acs_medinc_2026-11-03.png"
 style="width:100.0%" />
 
 # Tailoring the graphic for a report
@@ -241,7 +251,7 @@ myplot <- chi_plot_demographics(
 ```
 
 <img
-src="chi_plot_demographics_images/wscr_kc_wscr_lung_bronchus_2026-10-08.png"
+src="chi_plot_demographics_images/wscr_kc_wscr_lung_bronchus_2026-11-03.png"
 style="width:100.0%" />
 
 You can also provide your own custom `title` and `subtitle`. A custom
@@ -264,7 +274,7 @@ myplot <- chi_plot_demographics(
 ```
 
 <img
-src="chi_plot_demographics_images/custom_title/brfss_chi_no_pcp_2026-10-08.png"
+src="chi_plot_demographics_images/custom_title/brfss_chi_no_pcp_2026-11-03.png"
 style="width:100.0%" />
 
 In addition, `width`, `height`, and `dpi` control the canvas itself. The
@@ -303,7 +313,7 @@ heading).
 categories.”** The function assigns colors according to `cat1` value,
 using `apde.etl::chi_standard_varnames` as a reference table to
 crosswalk `cat1_varname` to `cat1`. If the function does not recognize
-the `cat1` value it means there was a typo in `*_results` table
+the `cat1` value it means there was a typo in the `*_results` table
 (unlikely) or the `chi_standard_varnames` (even less likely) or that a
 new category needs to be added to the color reference file,
 `inst/ref/tableau_colors.csv`. If this is the case, submit a GitHub
@@ -333,7 +343,18 @@ of resulting images. If you think you need something the arguments do
 not cover, please read the help file first. If you still think a feature
 is missing, please leave a GitHub issue.
 
-# Sample code to batch produce graphics
+# Sample code
+
+## Use in CHNA
+
+Click
+[here](https://github.com/PHSKC-APDE/chi/blob/main/chi_plots/2026_chna_demographics.R)
+to see how we used this function to create the 2026 CHNA graphics
+
+## Batch Produce Graphics
+
+The code below should batch produce graphics for each of our main data
+sources.
 
 ``` r
 # DON'T RUN (unless you have a few minutes)
@@ -374,4 +395,4 @@ chi_plot_demographics(table_name = 'wscr',
                        cat1_varname = c('chi_geo_kc', 'chi_geo_region', 'age5_v1'))
 ```
 
-– *Updated October 08, 2026 (apde.chi.tools v2027.0.0)*
+– *Updated November 03, 2026 (apde.chi.tools v2027.0.0)*
