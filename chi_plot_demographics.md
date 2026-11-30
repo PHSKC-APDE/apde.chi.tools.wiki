@@ -54,7 +54,7 @@ myplot <- chi_plot_demographics(
   dpi = 150)
 ```
 
-<img src="chi_plot_demographics_images/brfss_chi_no_pcp_2026-11-03.png"
+<img src="chi_plot_demographics_images/brfss_chi_no_pcp.png"
 style="width:100.0%" />
 
 Notice a few things the function did without being asked:
@@ -127,8 +127,7 @@ myplot <- chi_plot_demographics(
   dpi = 150)
 ```
 
-<img
-src="chi_plot_demographics_images/chars_hos1803000_v1_2026-11-03.png"
+<img src="chi_plot_demographics_images/chars_hos1803000_v1.png"
 style="width:100.0%" />
 
 Take note of two things:
@@ -157,7 +156,7 @@ myplot <- chi_plot_demographics(
 ```
 
 <img
-src="chi_plot_demographics_images/reordered/chars_hos1803000_v1_2026-11-03.png"
+src="chi_plot_demographics_images/reordered/chars_hos1803000_v1.png"
 style="width:100.0%" />
 
 Within each block, categories are sorted alphabetically. The exceptions
@@ -184,8 +183,7 @@ myplot <- chi_plot_demographics(
   width = 9, height = 6, dpi = 150)
 ```
 
-<img
-src="chi_plot_demographics_images/hys_dental_care_bin_2026-11-03.png"
+<img src="chi_plot_demographics_images/hys_dental_care_bin.png"
 style="width:100.0%" />
 
 King County still floats to the top here, because the function
@@ -222,7 +220,7 @@ myplot <- chi_plot_demographics(
   width = 9, height = 6, dpi = 150)
 ```
 
-<img src="chi_plot_demographics_images/acs_medinc_2026-11-03.png"
+<img src="chi_plot_demographics_images/acs_medinc.png"
 style="width:100.0%" />
 
 # Tailoring the graphic for a report
@@ -250,8 +248,7 @@ myplot <- chi_plot_demographics(
   width = 9, height = 6, dpi = 150)
 ```
 
-<img
-src="chi_plot_demographics_images/wscr_kc_wscr_lung_bronchus_2026-11-03.png"
+<img src="chi_plot_demographics_images/wscr_kc_wscr_lung_bronchus.png"
 style="width:100.0%" />
 
 You can also provide your own custom `title` and `subtitle`. A custom
@@ -274,15 +271,18 @@ myplot <- chi_plot_demographics(
 ```
 
 <img
-src="chi_plot_demographics_images/custom_title/brfss_chi_no_pcp_2026-11-03.png"
+src="chi_plot_demographics_images/custom_title/brfss_chi_no_pcp.png"
 style="width:100.0%" />
 
 In addition, `width`, `height`, and `dpi` control the canvas itself. The
-function will not accept a `width` below 4 inches. By default
-(`height = NULL`) the height of each image is calculated automatically
-from its number of bars, so bars stay a similar thickness whether an
-indicator has a few bars or many. If you supply a `height`, that fixed
-height is used for every image.
+function will not accept a `width` below 3 inches. It will also stop,
+with an explanation, if any value label would not fit inside or next to
+its bar, which can happen on a narrow image with very long y axis
+labels; if so, use a larger `width`. By default (`height = NULL`) the
+height of each image is calculated automatically from its number of
+bars, so bars stay a similar thickness whether an indicator has a few
+bars or many. If you supply a `height`, that fixed height is used for
+every image.
 
 # Official CHI indicators only (by default)
 
@@ -395,4 +395,4 @@ chi_plot_demographics(table_name = 'wscr',
                        cat1_varname = c('chi_geo_kc', 'chi_geo_region', 'age5_v1'))
 ```
 
-– *Updated November 03, 2026 (apde.chi.tools v2027.0.0)*
+– *Updated November 30, 2026 (apde.chi.tools v2027.0.0)*

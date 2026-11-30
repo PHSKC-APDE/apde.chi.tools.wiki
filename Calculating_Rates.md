@@ -94,7 +94,7 @@ birthsdt <- apde.data::birth(
            "chi_race_aic_japanese", "chi_race_aic_korean", "chi_race_aic_samoan",
            "chi_race_aic_vietnamese", "edu_grp", "hra20_name", "mage5",
            "pov200grp", "race3", "race3_hispanic", "race4",
-           "teen1517", 'chi_age', 'chi_year', 'creation_date'),
+           "teen1519", 'chi_age', 'chi_year', 'creation_date'),
   year = (latest_year-9):latest_year, # latest_year was defined above
   kingco = TRUE)
 ```
@@ -122,8 +122,8 @@ rows:
 | cat1 | cat1_varname | \_kingcounty | \_wastate | demgroups | crosstabs | trends | set | set_indicator_keys |
 |:---|:---|:---|:---|:---|:---|:---|---:|:---|
 | Big cities | bigcities | NA | NA | x | x | x | 1 | breastfed, bw_low, bw_low_sing, bw_norm, bw_norm_sing, bw_vlow, bw_vlow_sing, csec_lowrisk, infmort, kotelchuck, pnc_lateno, preterm, smoking_dur |
-| Big cities | bigcities | NA | NA | x | x | x | 2 | teen1517 |
-| Neighborhood poverty | pov200grp | NA | NA | x | x | NA | 2 | teen1517 |
+| Big cities | bigcities | NA | NA | x | x | x | 2 | teen1519 |
+| Neighborhood poverty | pov200grp | NA | NA | x | x | NA | 2 | teen1519 |
 
 The analysis set contains important information about:
 
@@ -150,23 +150,23 @@ myinstructions <- chi_generate_tro_shell(
 ```
 
 As stated in the introduction, for this vignette we will focus on the
-adolescent birth rate (`teen1517`). This is because it is the only true
+adolescent birth rate (`teen1519`). This is because it is the only true
 rate, with a population denominator, among all of the birth indicators.
 
 ``` r
-myinstructions <- myinstructions[indicator_key == 'teen1517']
+myinstructions <- myinstructions[indicator_key == 'teen1519']
 ```
 
 Let’s examine the top six rows of our instructions:
 
 | indicator_key | tab | cat1 | cat1_varname | cat2 | cat2_varname | end | start |
 |:---|:---|:---|:---|:---|:---|---:|---:|
-| teen1517 | \_kingcounty | King County | chi_geo_kc | NA | NA | 2023 | 2019 |
-| teen1517 | demgroups | Big cities | bigcities | NA | NA | 2023 | 2019 |
-| teen1517 | demgroups | Race | race3 | NA | NA | 2023 | 2019 |
-| teen1517 | demgroups | Race | race3 | NA | NA | 2023 | 2019 |
-| teen1517 | demgroups | Race | race4 | NA | NA | 2023 | 2019 |
-| teen1517 | demgroups | King County | chi_geo_kc | NA | NA | 2023 | 2019 |
+| teen1519 | \_kingcounty | King County | chi_geo_kc | NA | NA | 2023 | 2019 |
+| teen1519 | demgroups | Big cities | bigcities | NA | NA | 2023 | 2019 |
+| teen1519 | demgroups | Race | race3 | NA | NA | 2023 | 2019 |
+| teen1519 | demgroups | Race | race3 | NA | NA | 2023 | 2019 |
+| teen1519 | demgroups | Race | race4 | NA | NA | 2023 | 2019 |
+| teen1519 | demgroups | Cities/neighborhoods | hra20_name | NA | NA | 2023 | 2019 |
 
 # Tidying Instructions
 
@@ -237,20 +237,19 @@ ethnicity variables.
 >
 > The `chi_count_by_age()`function shares many validation steps
 > with`chi_calc()`, including checking inputs
-> against`apde.chi.tools::chi_standard_varnames` to ensure they follow
-> CHI encoding standards. After validation, the function uses
-> `rads::calc()` to generate counts by single-year age values (default =
-> 0-100). Like `chi_calc()`, `chi_count_by_age()` applies special
-> handling for race and ethnicity variables, particularly the
-> relationship between race3 and race3_hispanic, to ensure consistent
-> representation in output data. A key feature of `chi_count_by_age()`
-> is its handling of missing combinations. When no data exists for a
-> specific demographic-age group combination (e.g., a particular racial
-> group at age 97), the function creates a complete reference table
-> using Cartesian products to ensure all possible combinations are
-> represented with counts of zero rather than being omitted entirely.
-> This comprehensive approach enables proper age standardization in
-> downstream analyses.
+> against`apde.etl::chi_standard_varnames` to ensure they follow CHI
+> encoding standards. After validation, the function uses `rads::calc()`
+> to generate counts by single-year age values (default = 0-100). Like
+> `chi_calc()`, `chi_count_by_age()` applies special handling for race
+> and ethnicity variables, particularly the relationship between race3
+> and race3_hispanic, to ensure consistent representation in output
+> data. A key feature of `chi_count_by_age()` is its handling of missing
+> combinations. When no data exists for a specific demographic-age group
+> combination (e.g., a particular racial group at age 97), the function
+> creates a complete reference table using Cartesian products to ensure
+> all possible combinations are represented with counts of zero rather
+> than being omitted entirely. This comprehensive approach enables
+> proper age standardization in downstream analyses.
 
 ``` r
 # Get counts
@@ -267,10 +266,10 @@ contents of the `chi_counts_by_age()` output:
 
 | indicator_key | year | tab | cat1 | cat1_varname | cat1_group | cat2 | cat2_varname | cat2_group | chi_age | count | source_date |
 |:---|:---|:---|:---|:---|:---|:---|:---|:---|---:|---:|:---|
-| teen1517 | 2019-2023 | \_kingcounty | King County | chi_geo_kc | King County | NA | NA | NA | 15 | 60 | 2026-01-22 |
-| teen1517 | 2019-2023 | demgroups | Big cities | bigcities | Auburn city | NA | NA | NA | 16 | 12 | 2026-01-22 |
-| teen1517 | 2019-2023 | crosstabs | Big cities | bigcities | Kent city | Race | race3 | White | 17 | 14 | 2026-01-22 |
-| teen1517 | 2021-2023 | trends | King County | chi_geo_kc | King County | NA | NA | NA | 15 | 37 | 2026-01-22 |
+| teen1519 | 2019-2023 | \_kingcounty | King County | chi_geo_kc | King County | NA | NA | NA | 15 | 60 | 2026-11-17 |
+| teen1519 | 2019-2023 | demgroups | Big cities | bigcities | Auburn city | NA | NA | NA | 16 | 12 | 2026-11-17 |
+| teen1519 | 2019-2023 | crosstabs | Big cities | bigcities | Kent city | Race | race3 | White | 17 | 14 | 2026-11-17 |
+| teen1519 | 2021-2023 | trends | King County | chi_geo_kc | King County | NA | NA | NA | 15 | 37 | 2026-11-17 |
 
 ## Calculating the Denominator
 
@@ -314,14 +313,14 @@ Now let’s peek at the population table to see what we’ve created::
 
 | chi_age | year | cat1 | cat1_varname | cat1_group | cat2 | cat2_varname | cat2_group | pop | tab |
 |---:|:---|:---|:---|:---|:---|:---|:---|---:|:---|
-| 15 | 2019-2023 | Big cities | bigcities | Auburn city | Ethnicity | race3 | Hispanic | 692.6477 | crosstabs |
-| 15 | 2019-2023 | Big cities | bigcities | Bellevue city | Ethnicity | race3 | Hispanic | 576.1097 | crosstabs |
-| 15 | 2019-2023 | Big cities | bigcities | Federal Way city | Ethnicity | race3 | Hispanic | 780.5977 | crosstabs |
-| 15 | 2019-2023 | Big cities | bigcities | Kent city | Ethnicity | race3 | Hispanic | 978.4379 | crosstabs |
-| 15 | 2019-2023 | Big cities | bigcities | Kirkland city | Ethnicity | race3 | Hispanic | 363.1643 | crosstabs |
-| 15 | 2019-2023 | Big cities | bigcities | Redmond city | Ethnicity | race3 | Hispanic | 238.9179 | crosstabs |
-| 15 | 2019-2023 | Big cities | bigcities | Renton city | Ethnicity | race3 | Hispanic | 770.0707 | crosstabs |
-| 15 | 2019-2023 | Big cities | bigcities | Seattle city | Ethnicity | race3 | Hispanic | 2143.1132 | crosstabs |
+| 15 | 2019-2023 | Big cities | bigcities | Auburn city | Ethnicity | race3 | Hispanic | 767.7147 | crosstabs |
+| 15 | 2019-2023 | Big cities | bigcities | Bellevue city | Ethnicity | race3 | Hispanic | 454.0462 | crosstabs |
+| 15 | 2019-2023 | Big cities | bigcities | Federal Way city | Ethnicity | race3 | Hispanic | 917.4182 | crosstabs |
+| 15 | 2019-2023 | Big cities | bigcities | Kent city | Ethnicity | race3 | Hispanic | 1034.5779 | crosstabs |
+| 15 | 2019-2023 | Big cities | bigcities | Kirkland city | Ethnicity | race3 | Hispanic | 346.7974 | crosstabs |
+| 15 | 2019-2023 | Big cities | bigcities | Redmond city | Ethnicity | race3 | Hispanic | 181.9129 | crosstabs |
+| 15 | 2019-2023 | Big cities | bigcities | Renton city | Ethnicity | race3 | Hispanic | 766.1893 | crosstabs |
+| 15 | 2019-2023 | Big cities | bigcities | Seattle city | Ethnicity | race3 | Hispanic | 1727.2230 | crosstabs |
 
 ### Restoring Sequential Processing
 
@@ -375,7 +374,7 @@ myrates <- rads::age_standardize(ph.data = mycombo,
                                  my.pop = 'pop',
                                  per = 1000, # adolescent birth rate is per 1,000, not 100,000
                                  conf.level = 0.90,
-                                 group_by = c("indicator_key", "year", "tab", "cat1", "cat1_group", 
+                                 by = c("indicator_key", "year", "tab", "cat1", "cat1_group", 
                                               "cat1_varname", "cat2", "cat2_group", "cat2_varname"))
 ```
 
@@ -453,14 +452,10 @@ with our current estimates calculated above.
 
 ``` r
 # Connect to the production server where we stored last year's metadata
-db_chi_prod <- odbc::dbConnect(
-  odbc::odbc(),
-  Driver = "SQL Server",
-  Server = "KCITSQLPRPHIP40", 
-  Database = "PHExtractStore")
+db_chi_prod <- apde.connect::connect(database = 'phextractstore', prod = TRUE)
 
 # Retrieve existing metadata from the database
-metadata_old <- setDT(odbc::dbGetQuery(
+metadata_old <- setDT(DBI::dbGetQuery(
   conn = db_chi_prod,
   statement = glue::glue_sql("SELECT * FROM [PHExtractStore].[APDE].[birth_metadata]
       WHERE indicator_key IN ({unique(myrates$indicator_key)*})", .con = db_chi_prod)))
@@ -474,7 +469,7 @@ This is what the metadata table looks like:
 
 | indicator_key | data_source | result_type | valence | latest_year | latest_year_result | latest_year_kc_pop | latest_year_count | map_type | unit | valid_years | chi | run_date |
 |:---|:---|:---|:---|---:|---:|---:|---:|:---|:---|:---|---:|:---|
-| teen1517 | birth | rate | negative | 2023 | 2.3 | 38001 | 89 | region | rate per 1,000 females 15-17 | 2014 2015 2016 2017 2018 2019 2020 2021 2022 2023 | 1 | 2026-02-19 |
+| teen1519 | birth | rate | negative | 2023 | 2.3 | 38191 | 89 | region | rate per 1,000 females 15-19 | 2015 2016 2017 2018 2019 2020 2021 2022 2023 2024 | 1 | 2026-11-30 |
 
 # Quality Assurance
 
@@ -495,9 +490,9 @@ that do not not necessarily violate CHI standards.
 >
 > - Internal YAML configurations accessed via `chi_get_yaml()`
 > - Standard column names from `chi_get_cols()`
-> - Category validation using `apde.chi.tools::chi_standard_varnames`
+> - Category validation using `apde.etl::chi_standard_varnames`
 > - Field type / data class validation using
->   `rads::tsql_validate_field_types()`
+>   `apde.etl::tsql_validate_field_types()`
 >
 > It performs numerous checks including proper rounding based on result
 > type, absence of missing critical data, and data integrity rules such
@@ -559,7 +554,7 @@ rates_old <- DBI::dbGetQuery(
   conn = db_chi_prod,
   statement = "SELECT * FROM [PHExtractStore].[APDE].[birth_results]
         WHERE tab IN ('_kingcounty', 'demgroups') AND chi = 1 AND
-        indicator_key = 'teen1517'")
+        indicator_key = 'teen1519'")
 
 # Compare old and new estimates
 mycomparison <- chi_compare_estimates(OLD = rates_old,
@@ -574,8 +569,8 @@ there is a substantial difference:
 
 | indicator_key | absolute.diff | relative.diff | result_type | tab | cat1 | cat1_group | cat1_varname | cat2 | cat2_group | cat2_varname | year.OLD | year.NEW | result.OLD | result.NEW | lower_bound.OLD | lower_bound.NEW | upper_bound.OLD | upper_bound.NEW | numerator.OLD | numerator.NEW | denominator.OLD | denominator.NEW | se.OLD | se.NEW | qa_type | notable |
 |:---|---:|---:|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|:---|---:|
-| teen1517 | 3.2 | 94.1 | rate | demgroups | Birthing person’s race | Hispanic | race4 | NA | NA | NA | 2018-2022 | 2019-2023 | 3.4 | 6.6 | 0.0 | 5.8 | 9.5 | 7.3 | 1 | 209 | 31905 | 31905 | 3.134305 | 0.45 | relative | 1 |
-| teen1517 | 2.6 | 123.8 | rate | demgroups | Big cities | Auburn city | bigcities | NA | NA | NA | 2018-2022 | 2019-2023 | 2.1 | 4.7 | 2.1 | 3.5 | 2.1 | 6.2 | 0 | 37 | 7800 | 7800 | 0.000000 | 0.78 | relative | 1 |
+| teen1519 | 3.4 | 100.0 | rate | demgroups | Birthing person’s race | Hispanic | race4 | NA | NA | NA | 2018-2022 | 2019-2023 | 3.4 | 6.8 | 0.0 | 6.1 | 9.8 | 7.6 | 1 | 209 | 30680 | 30680 | 3.259452 | 0.47 | relative | 1 |
+| teen1519 | 2.6 | 123.8 | rate | demgroups | Big cities | Auburn city | bigcities | NA | NA | NA | 2018-2022 | 2019-2023 | 2.1 | 4.7 | 2.1 | 3.5 | 2.1 | 6.1 | 0 | 37 | 7936 | 7936 | 0.000000 | 0.77 | relative | 1 |
 | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA |
 
 # Export Analyses to SharePoint
@@ -672,11 +667,7 @@ SharePoint_Parent <- strsplit(sharepoint_output_dir, "/")[[1]][1]
 fff = drv$get_item(SharePoint_Parent)$delete(confirm = FALSE)
 
 # Drop the SQL Server tables
-db_chi_dev <- odbc::dbConnect(
-  odbc::odbc(),
-  Driver = "SQL Server",
-  Server = "KCITSQLUATHIP40", # dev server
-  Database = "PHExtractStore")
+db_chi_dev <- apde.connect::connect(database = 'phextractstore', prod = FALSE)
 
 DBI::dbExecute(conn = db_chi_dev, "DROP TABLE [PHExtractStore].[APDE_WIP].[junk_results]")
 DBI::dbExecute(conn = db_chi_dev, "DROP TABLE [PHExtractStore].[APDE_WIP].[junk_metadata]")
@@ -717,4 +708,4 @@ Remember that this workflow is specifically for rate calculations. For
 calculations of proportions or means, please refer to the [dedicated
 vignette](https://github.com/PHSKC-APDE/apde.chi.tools/wiki/Calculating_Proportions).
 
-– *Updated February 19, 2026 (apde.chi.tools v2026.0.0)*
+– *Updated November 30, 2026 (apde.chi.tools v2027.0.0)*
