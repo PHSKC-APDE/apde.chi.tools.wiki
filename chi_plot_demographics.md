@@ -284,6 +284,45 @@ bars, so bars stay a similar thickness whether an indicator has a few
 bars or many. If you supply a `height`, that fixed height is used for
 every image.
 
+## Custom bar labels
+
+Sometimes the standard label is not quite what is wanted, e.g., `<1%`
+instead of a rounded `0.4%`, or a count shown next to its percent. Use
+`custom_labels` to replace any of the bar labels. Give it a table with
+one row per bar to change, identified by `indicator_key` and
+`cat1_group`, and the `label` to draw there. Every bar you do not list
+keeps its standard label, so you can change just one:
+
+``` r
+myplot <- chi_plot_demographics(
+  table_name = 'brfss',
+  indicator_key = 'chi_no_pcp',
+  cat1_varname = c('chi_geo_kc', 'race4', 'chi_geo_region'),
+  custom_labels = data.table::data.table(
+    indicator_key = 'chi_no_pcp',
+    cat1_group = c('King County', 'Seattle'),
+    label = c('>>16.5%<<', '>>hi mom!<<')),  # made-up values, purely to show the feature
+  output_dir = file.path(img_dir, 'custom_labels'),
+  width = 9, height = 6, dpi = 150)
+```
+
+<img
+src="chi_plot_demographics_images/custom_labels/brfss_chi_no_pcp.png"
+style="width:100.0%" />
+
+A few rules to keep in mind:
+
+- **Labels are drawn exactly as given.** Nothing is added, not even the
+  `!` caution symbol, so type it yourself if you want it.
+- **Long labels are handled like any other label.** Custom labels go
+  through the same checks as standard ones, so a label too long for its
+  bar moves outside it (or the function stops if it cannot fit at the
+  chosen `width`).
+- **Suppressed bars keep their `^`.** A custom label for a bar with no
+  result is ignored, with a warning.
+- **`cat1_group` must be spelled exactly as in the results table.** A
+  row that matches no bar is ignored, with a loud warning listing it.
+
 # Official CHI indicators only (by default)
 
 By default the function restricts itself to official CHI indicators,
@@ -328,6 +367,13 @@ cases of duplication for you. When `cat1 = 'King County'` for both the
 is a one-year and a five-year estimate that end in the same year, the
 five-year estimate ‘wins’. So, if you still have duplicates, there is
 likely a problem with the SQL `*_results` table.
+
+**“row(s) in `custom_labels` did not match any bar, so they were NOT
+used.”** A row of `custom_labels` did not line up with any bar that was
+drawn. This is usually a typo in `indicator_key` or `cat1_group` (they
+must match the results table exactly, including capitalization), or a
+bar that was never drawn because `indicator_key` or `cat1_varname`
+filtered it out.
 
 **A group you expected is missing.** The most recent year is chosen once
 per indicator and applied to every row, so all bars on a graph come from
@@ -395,4 +441,4 @@ chi_plot_demographics(table_name = 'wscr',
                        cat1_varname = c('chi_geo_kc', 'chi_geo_region', 'age5_v1'))
 ```
 
-– *Updated November 30, 2026 (apde.chi.tools v2027.0.0)*
+– *Updated December 22, 2026 (apde.chi.tools v2027.0.0)*
